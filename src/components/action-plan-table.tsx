@@ -22,7 +22,7 @@ export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
   };
   
   if (actionPlans.length === 0) {
-    return <div className="text-center text-muted-foreground p-4">Nenhum plano de ação para este objetivo.</div>
+    return <div className="text-center text-muted-foreground p-8 border rounded-md">Nenhum plano de ação para este objetivo.</div>
   }
 
   return (
@@ -43,7 +43,7 @@ export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
               <TableCell className="font-medium">{plan.name}</TableCell>
               <TableCell>{plan.responsible}</TableCell>
               <TableCell>
-                <Badge variant="outline" className={cn("capitalize", statusColors[plan.status])}>{plan.status}</Badge>
+                <Badge variant="outline" className={cn("capitalize border", statusColors[plan.status])}>{plan.status}</Badge>
               </TableCell>
               <TableCell className={cn("font-semibold", priorityColors[plan.priority])}>
                 {plan.priority}

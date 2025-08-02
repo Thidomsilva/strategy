@@ -30,7 +30,7 @@ export default function DashboardPage() {
 
   // Overall Performance
   const performances = allKpis.map(getKpiPerformance);
-  const overallPerformance = performances.reduce((acc, p) => acc + p, 0) / performances.length;
+  const overallPerformance = performances.length > 0 ? performances.reduce((acc, p) => acc + p, 0) / performances.length : 0;
   
   const performanceStatus = {
     good: performances.filter(p => getPerformanceCategory(p) === 'good').length,
@@ -65,11 +65,11 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
+        <Card className="lg:col-span-1">
           <CardHeader>
-            <CardTitle>Desempenho Geral dos KPIs</CardTitle>
+            <CardTitle>Desempenho Geral</CardTitle>
              <CardDescription>
-                Média de atingimento das metas
+                Média de atingimento das metas de KPIs
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -80,66 +80,76 @@ export default function DashboardPage() {
                 getPerformanceCategory(overallPerformance) === 'good' ? 'bg-success' : 
                 getPerformanceCategory(overallPerformance) === 'medium' ? 'bg-warning' : 'bg-destructive'
             } />
-            <div className="flex justify-between text-sm text-muted-foreground">
-                <div className="flex items-center gap-2"><TrendingUp className="text-success" /> {performanceStatus.good} KPIs no alvo</div>
-                <div className="flex items-center gap-2"><CircleDot className="text-warning" /> {performanceStatus.medium} KPIs em atenção</div>
-                <div className="flex items-center gap-2"><TrendingDown className="text-destructive" /> {performanceStatus.bad} KPIs críticos</div>
+            <div className="flex flex-col gap-2 text-sm text-muted-foreground mt-4">
+                <div className="flex items-center gap-2"><TrendingUp className="text-success h-4 w-4" /> {performanceStatus.good} KPIs no alvo</div>
+                <div className="flex items-center gap-2"><CircleDot className="text-warning h-4 w-4" /> {performanceStatus.medium} KPIs em atenção</div>
+                <div className="flex items-center gap-2"><TrendingDown className="text-destructive h-4 w-4" /> {performanceStatus.bad} KPIs críticos</div>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Planos de Ação</CardTitle>
-            <CardDescription>Status das iniciativas estratégicas</CardDescription>
+            <CardTitle>Status dos Planos de Ação</CardTitle>
+            <CardDescription>Visão geral do andamento das iniciativas estratégicas</CardDescription>
           </CardHeader>
-          <CardContent>
-             <ChartContainer config={{}} className="min-h-[200px] w-full">
-                <ResponsiveContainer width="100%" height={200}>
+          <CardContent className="flex flex-col md:flex-row items-center justify-center gap-6">
+             <ChartContainer config={{}} className="min-h-[180px] w-full max-w-[250px]">
+                <ResponsiveContainer width="100%" height={180}>
                     <PieChart>
                          <Tooltip
                             cursor={false}
                             content={<ChartTooltipContent indicator="dot" hideLabel />}
                         />
-                        <Pie data={actionPlanStatusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} labelLine={false} label={({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }) => {
-                            const RADIAN = Math.PI / 180;
-                            const radius = innerRadius + (outerRadius - innerRadius) * 1.2;
-                            const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                            const y = cy + radius * Math.sin(-midAngle * RADIAN);
-                            return (
-                                <text x={x} y={y} fill="hsl(var(--foreground))" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" className="text-xs">
-                                    {`${(percent * 100).toFixed(0)}%`}
-                                </text>
-                            );
-                        }}>
-                           {actionPlanStatusData.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={entry.fill} />
+                        <Pie 
+                          data={actionPlanStatusData} 
+                          dataKey="value" 
+                          nameKey="name" 
+                          cx="50%" 
+                          cy="50%" 
+                          outerRadius={80} 
+                          innerRadius={50}
+                          labelLine={false}
+                        >
+                           {actionPlanStatusData.map((entry) => (
+                                <Cell key={`cell-${entry.name}`} fill={entry.fill} stroke={entry.fill}/>
                             ))}
                         </Pie>
                     </PieChart>
                 </ResponsiveContainer>
              </ChartContainer>
+             <div className="flex flex-col gap-3">
+              {actionPlanStatusData.map((item) => (
+                <div key={item.name} className="flex items-center gap-3">
+                  <div className="h-3 w-3 rounded-full" style={{ backgroundColor: item.fill }}/>
+                  <div className="flex justify-between w-full">
+                    <span className="text-muted-foreground">{item.name}</span>
+                    <span className="font-semibold">{item.value}</span>
+                  </div>
+                </div>
+              ))}
+             </div>
           </CardContent>
         </Card>
-        
-        <div className="space-y-6">
-            <Card className="flex-1">
-                <CardHeader className="pb-2">
-                     <CardTitle className="flex items-center gap-3 text-xl"><Target /> Missão</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">{data.mission}</p>
-                </CardContent>
-            </Card>
-             <Card className="flex-1">
-                <CardHeader className="pb-2">
-                     <CardTitle className="flex items-center gap-3 text-xl"><Gem /> Visão</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">{data.vision}</p>
-                </CardContent>
-            </Card>
-        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+            <CardHeader className="pb-2">
+                 <CardTitle className="flex items-center gap-3 text-xl"><Target /> Missão</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground">{data.mission}</p>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader className="pb-2">
+                 <CardTitle className="flex items-center gap-3 text-xl"><Gem /> Visão</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground">{data.vision}</p>
+            </CardContent>
+        </Card>
       </div>
 
       <Card>
@@ -151,29 +161,32 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-            <BarChart data={perspectivePerformanceData} accessibilityLayer layout="vertical">
-              <XAxis type="number" hide />
-              <YAxis 
-                type="category" 
-                dataKey="name" 
-                tickLine={false} 
-                axisLine={false} 
-                width={150}
-              />
-               <Tooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-              <Bar dataKey="performance" layout="vertical" radius={5}>
-                {perspectivePerformanceData.map((entry) => (
-                  <Cell 
-                    key={entry.name} 
-                    fill={
-                        getPerformanceCategory(entry.performance) === 'good' ? COLORS.good :
-                        getPerformanceCategory(entry.performance) === 'medium' ? COLORS.medium :
-                        COLORS.bad
-                    } 
-                  />
-                ))}
-              </Bar>
-            </BarChart>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={perspectivePerformanceData} layout="vertical" margin={{ left: 100 }}>
+                <XAxis type="number" hide />
+                <YAxis 
+                  type="category" 
+                  dataKey="name" 
+                  tickLine={false} 
+                  axisLine={false}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 14 }}
+                  width={150}
+                />
+                 <Tooltip cursor={{ fill: 'hsl(var(--card))' }} content={<ChartTooltipContent hideLabel />} />
+                <Bar dataKey="performance" layout="vertical" radius={[4, 4, 0, 0]} barSize={30}>
+                  {perspectivePerformanceData.map((entry) => (
+                    <Cell 
+                      key={entry.name} 
+                      fill={
+                          getPerformanceCategory(entry.performance) === 'good' ? COLORS.good :
+                          getPerformanceCategory(entry.performance) === 'medium' ? COLORS.medium :
+                          COLORS.bad
+                      } 
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </ChartContainer>
         </CardContent>
       </Card>
