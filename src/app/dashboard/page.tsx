@@ -27,7 +27,7 @@ const StatCard = ({ title, value, change, changeValue, changeColor, changeIcon }
         <CardContent className="flex items-end justify-between">
             <div className="text-3xl font-bold">{value}</div>
             {change && (
-                <div className={cn("flex items-center text-xs text-muted-foreground", changeColor)}>
+                <div className={cn("flex items-center text-xs", changeColor || 'text-muted-foreground')}>
                     {changeIcon}
                     <span className="ml-1">{change}</span>
                 </div>
@@ -58,10 +58,10 @@ const ActionStatusBlock = ({ plans }: { plans: ActionPlan[] }) => {
     
     const statusColors: Record<ActionPlan['status'], string> = {
         'Em Progresso': 'bg-blue-500',
-        'Planejado': 'bg-amber-500',
-        'Concluído': 'bg-green-500',
-        'Em Espera': 'bg-gray-500',
-        'Não Iniciado': 'bg-red-500',
+        'Planejado': 'bg-purple-500',
+        'Concluído': 'bg-success',
+        'Em Espera': 'bg-yellow-500',
+        'Não Iniciado': 'bg-gray-500',
     }
 
     return (
@@ -70,7 +70,7 @@ const ActionStatusBlock = ({ plans }: { plans: ActionPlan[] }) => {
                 {Object.entries(statusCounts).map(([status, count]) => (
                     <div key={status} className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <span className={cn("h-2.5 w-2.5 rounded-full", statusColors[status])}></span>
+                            <span className={cn("h-2.5 w-2.5 rounded-full", statusColors[status as ActionPlan['status']])}></span>
                             <span>{status}</span>
                         </div>
                         <span className="font-semibold">{count}</span>
@@ -153,9 +153,9 @@ const MonthlyEvolutionBlock = () => {
 
 const ObjectiveProgressBlock = ({ objectives }: { objectives: Objective[] }) => {
     const getPerformanceColor = (performance) => {
-        if (performance >= 90) return "text-green-500";
-        if (performance >= 70) return "text-yellow-500";
-        return "text-red-500";
+        if (performance >= 90) return "text-success";
+        if (performance >= 70) return "text-warning";
+        return "text-destructive";
     }
 
     return (
@@ -249,29 +249,24 @@ export default function DashboardPage() {
                 value={`${overallPerformance.toFixed(0)}%`}
                 change="-2%"
                 changeColor="text-destructive"
-                changeIcon={<TrendingDown className="h-4 w-4" />}
+                changeIcon={<ArrowDown />}
             />
              <StatCard 
                 title="Indicadores no Alvo"
                 value={`${onTargetKpis}/${allKpis.length}`}
                 change={`${(onTargetKpis / allKpis.length * 100).toFixed(0)}%`}
                 changeColor="text-success"
-                changeIcon={<TrendingUp className="h-4 w-4" />}
+                changeIcon={<ArrowUp />}
             />
              <StatCard 
                 title="Pendências Totais"
                 value={String(pendingActions)}
-                change="Baixo"
-                changeColor="text-muted-foreground"
-                changeIcon={<TrendingUp className="h-4 w-4" />}
-
+                change="Estável"
             />
              <StatCard 
                 title="Ações Urgentes"
                 value={String(urgentActions)}
-                change="Poucas"
-                 changeColor="text-muted-foreground"
-                changeIcon={<TrendingUp className="h-4 w-4" />}
+                change="Estável"
             />
         </div>
 
@@ -290,20 +285,4 @@ export default function DashboardPage() {
   );
 }
 
-const TrendingDown = (props) => (
-  <svg
-    {...props}
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
-    <polyline points="16 17 22 17 22 11" />
-  </svg>
-);
+    
