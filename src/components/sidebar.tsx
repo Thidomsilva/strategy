@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Home, Target, BarChart3, ListChecks } from "lucide-react";
+import { Home, Target, BarChart3, ListChecks, Map, ListTodo } from "lucide-react";
 import { Icons } from "./icons";
 
 export default function Sidebar() {
@@ -29,11 +29,25 @@ export default function Sidebar() {
               Análise SWOT
             </Link>
             <Link
+              href="/mapa-estrategico"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+            >
+              <Map className="h-4 w-4" />
+              Mapa Estratégico
+            </Link>
+            <Link
               href="/objetivos"
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
             >
               <Target className="h-4 w-4" />
-              Objetivos Estratégicos
+              Objetivos e KPIs
+            </Link>
+             <Link
+              href="/planos-de-acao"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+            >
+              <ListTodo className="h-4 w-4" />
+              Planos de Ação
             </Link>
             <Link
               href="/metas"

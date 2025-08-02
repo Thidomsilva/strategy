@@ -11,11 +11,16 @@ import DepartmentView from './department-view';
 interface StrategyDashboardProps {
   data: OrganizationData;
   perspectiveIcons: Record<PerspectiveName, React.ReactNode>;
+  showTabs?: boolean;
 }
 
-export default function StrategyDashboard({ data, perspectiveIcons }: StrategyDashboardProps) {
+export default function StrategyDashboard({ data, perspectiveIcons, showTabs = true }: StrategyDashboardProps) {
   const [mainView, setMainView] = useState('bsc');
   const showDepartmentView = data.perspectives.some(p => p.objectives.some(o => o.actionPlans.length > 0));
+
+  if (!showTabs) {
+    return <BscView perspectives={data.perspectives} perspectiveIcons={perspectiveIcons} />;
+  }
 
   return (
     <Tabs value={mainView} onValueChange={setMainView} className="w-full">

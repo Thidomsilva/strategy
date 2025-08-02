@@ -7,6 +7,8 @@ import {
   BarChart3,
   ListChecks,
   Menu,
+  Map,
+  ListTodo
 } from "lucide-react";
 import { Icons } from "./icons";
 
@@ -45,11 +47,25 @@ export default function Header() {
               Análise SWOT
             </Link>
             <Link
+              href="/mapa-estrategico"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Map className="h-5 w-5" />
+              Mapa Estratégico
+            </Link>
+            <Link
               href="/objetivos"
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
             >
               <Target className="h-5 w-5" />
-              Objetivos
+              Objetivos e KPIs
+            </Link>
+            <Link
+              href="/planos-de-acao"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <ListTodo className="h-5 w-5" />
+              Planos de Ação
             </Link>
             <Link
               href="/metas"

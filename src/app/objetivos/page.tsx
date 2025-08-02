@@ -17,9 +17,9 @@ export default function ObjectivesPage() {
   return (
     <Card>
         <CardHeader>
-            <CardTitle>Objetivos Estratégicos e KPIs</CardTitle>
+            <CardTitle>Objetivos Estratégicos, KPIs e Planos de Ação</CardTitle>
             <CardDescription>
-                Explore os objetivos estratégicos, indicadores e planos de ação para cada perspectiva do Balanced Scorecard.
+                Explore os objetivos, indicadores e planos de ação para cada perspectiva do Balanced Scorecard.
             </CardDescription>
         </CardHeader>
         <CardContent>
