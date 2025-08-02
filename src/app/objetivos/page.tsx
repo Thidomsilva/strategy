@@ -7,9 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getOrganizationData, getSwotData } from "@/lib/data";
 import type { Perspective, PerspectiveName, Objective as ObjectiveType, SwotItem } from '@/lib/types';
-import { DollarSign, Users, Workflow, BrainCircuit, Plus, ListChecks } from 'lucide-react';
+import { DollarSign, Users, Workflow, BrainCircuit, Plus } from 'lucide-react';
 import { Input } from "@/components/ui/input";
-
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
   Financeira: <DollarSign className="h-6 w-6 text-primary" />,
@@ -18,8 +20,68 @@ const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
   'Aprendizado e Crescimento': <BrainCircuit className="h-6 w-6 text-primary" />,
 };
 
+function AddObjectiveForm({ onAddObjective, perspectiveName, trigger }: { onAddObjective: (perspectiveName: PerspectiveName, objective: ObjectiveType) => void, perspectiveName?: PerspectiveName, trigger: React.ReactNode }) {
+    const [open, setOpen] = useState(false);
+    const [name, setName] = useState("");
+    const [perspective, setPerspective] = useState<PerspectiveName>(perspectiveName || 'Financeira');
 
-const PerspectiveCard = ({ perspective }: { perspective: Perspective }) => {
+    const handleSubmit = () => {
+        if (name) {
+            const newObjective: ObjectiveType = {
+                id: `obj-${Date.now()}`,
+                name,
+                kpis: [],
+                actionPlans: [],
+            };
+            onAddObjective(perspective, newObjective);
+            setName('');
+            setOpen(false);
+        }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                {trigger}
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Adicionar Novo Objetivo Estratégico</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Nome do Objetivo</Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aumentar a Receita" />
+                    </div>
+                    {!perspectiveName && (
+                         <div className="space-y-2">
+                            <Label htmlFor="perspective">Perspectiva</Label>
+                            <Select value={perspective} onValueChange={(value: PerspectiveName) => setPerspective(value)}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Selecione a perspectiva" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Financeira">Financeira</SelectItem>
+                                    <SelectItem value="Cliente">Cliente</SelectItem>
+                                    <SelectItem value="Processos Internos">Processos Internos</SelectItem>
+                                    <SelectItem value="Aprendizado e Crescimento">Aprendizado e Crescimento</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline">Cancelar</Button>
+                    </DialogClose>
+                    <Button onClick={handleSubmit}>Salvar</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+const PerspectiveCard = ({ perspective, onAddObjective }: { perspective: Perspective; onAddObjective: (perspectiveName: PerspectiveName, objective: ObjectiveType) => void }) => {
   return (
     <Card className="shadow-sm">
       <CardHeader>
@@ -28,10 +90,16 @@ const PerspectiveCard = ({ perspective }: { perspective: Perspective }) => {
             {perspectiveIcons[perspective.name]}
             <span>{perspective.name}</span>
           </div>
-          <Button variant="ghost" size="sm">
-            <Plus className="h-4 w-4 mr-2" />
-            Novo Objetivo
-          </Button>
+          <AddObjectiveForm
+            perspectiveName={perspective.name}
+            onAddObjective={onAddObjective}
+            trigger={
+              <Button variant="ghost" size="sm">
+                <Plus className="h-4 w-4 mr-2" />
+                Novo Objetivo
+              </Button>
+            }
+          />
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -101,7 +169,6 @@ const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, place
     )
 }
 
-
 const SwotView = () => {
   const [swot, setSwot] = useState(getSwotData());
 
@@ -152,9 +219,23 @@ const SwotView = () => {
   );
 }
 
-
 export default function StrategyPage() {
   const [data, setData] = useState(getOrganizationData());
+
+  const handleAddObjective = (perspectiveName: PerspectiveName, newObjective: ObjectiveType) => {
+      setData(prevData => {
+          const newPerspectives = prevData.perspectives.map(p => {
+              if (p.name === perspectiveName) {
+                  return {
+                      ...p,
+                      objectives: [...p.objectives, newObjective]
+                  };
+              }
+              return p;
+          });
+          return { ...prevData, perspectives: newPerspectives };
+      });
+  };
 
   return (
     <div className="space-y-6">
@@ -163,10 +244,15 @@ export default function StrategyPage() {
           <h1 className="text-3xl font-bold tracking-tight">Estratégia</h1>
           <p className="text-muted-foreground">Defina missão, visão, valores e objetivos estratégicos</p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Novo Objetivo
-        </Button>
+        <AddObjectiveForm
+            onAddObjective={handleAddObjective}
+            trigger={
+                <Button>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Novo Objetivo
+                </Button>
+            }
+        />
       </div>
 
       <Tabs defaultValue="bsc">
@@ -183,7 +269,7 @@ export default function StrategyPage() {
         <TabsContent value="bsc" className="mt-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {data.perspectives.map((perspective) => (
-              <PerspectiveCard key={perspective.name} perspective={perspective} />
+              <PerspectiveCard key={perspective.name} perspective={perspective} onAddObjective={handleAddObjective} />
             ))}
           </div>
         </TabsContent>
