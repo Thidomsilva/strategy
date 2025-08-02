@@ -1,18 +1,19 @@
 
 "use client";
 
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CheckSquare, Circle, Target, BarChart2, Calendar, ListTodo, ArrowDown, ArrowUp } from 'lucide-react';
-import { getOrganizationData } from "@/lib/data";
+import { CheckSquare, Circle, Target, BarChart2, ListTodo, ArrowDown, ArrowUp, Loader2 } from 'lucide-react';
+import { getPerspectives } from "@/lib/firebase/firestore";
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import type { Objective, Perspective, ActionPlan } from "@/lib/types";
+import type { Objective, Perspective, ActionPlan, KPI } from "@/lib/types";
 
 // --- HELPERS ---
-const getKpiPerformance = (kpi) => kpi.target > 0 ? (kpi.current / kpi.target) * 100 : 0;
+const getKpiPerformance = (kpi: KPI) => kpi.target > 0 ? (kpi.current / kpi.target) * 100 : 0;
 const getObjectivePerformance = (objective: Objective) => {
-    if (objective.kpis.length === 0) return 0;
+    if (!objective.kpis || objective.kpis.length === 0) return 0;
     const totalPerformance = objective.kpis.reduce((acc, kpi) => acc + getKpiPerformance(kpi), 0);
     return totalPerformance / objective.kpis.length;
 }
@@ -67,7 +68,7 @@ const ActionStatusBlock = ({ plans }: { plans: ActionPlan[] }) => {
     return (
         <DashboardBlock title="Status das Ações" icon={<CheckSquare className="text-primary" />}>
             <div className="space-y-4">
-                {Object.entries(statusCounts).map(([status, count]) => (
+                {Object.entries(statusCounts).length > 0 ? Object.entries(statusCounts).map(([status, count]) => (
                     <div key={status} className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <span className={cn("h-2.5 w-2.5 rounded-full", statusColors[status as ActionPlan['status']].replace('text-', 'bg-'))}></span>
@@ -75,7 +76,7 @@ const ActionStatusBlock = ({ plans }: { plans: ActionPlan[] }) => {
                         </div>
                         <span className="font-semibold">{count}</span>
                     </div>
-                ))}
+                )) : <p className="text-sm text-muted-foreground">Nenhum plano de ação encontrado.</p>}
             </div>
         </DashboardBlock>
     );
@@ -92,7 +93,7 @@ const PerspectiveProgressBlock = ({ perspectives }: { perspectives: Perspective[
     return (
         <DashboardBlock title="Progresso por Perspectiva" icon={<Target className="text-primary" />}>
             <div className="space-y-4">
-                {perspectivePerformances.map(p => (
+                 {perspectivePerformances.length > 0 ? perspectivePerformances.map(p => (
                     <div key={p.name}>
                         <div className="flex justify-between items-center mb-1">
                             <span className="text-sm text-muted-foreground">{p.name}</span>
@@ -100,7 +101,7 @@ const PerspectiveProgressBlock = ({ perspectives }: { perspectives: Perspective[
                         </div>
                         <Progress value={p.performance} className="h-2" />
                     </div>
-                ))}
+                )) : <p className="text-sm text-muted-foreground">Nenhuma perspectiva encontrada.</p>}
             </div>
         </DashboardBlock>
     );
@@ -116,7 +117,7 @@ const ObjectiveProgressBlock = ({ objectives }: { objectives: Objective[] }) => 
     return (
          <DashboardBlock title="Progresso dos Objetivos" icon={<BarChart2 className="text-primary" />} className="lg:col-span-2">
             <div className="space-y-5">
-                {objectives.map(obj => {
+                {objectives.length > 0 ? objectives.map(obj => {
                     const performance = getObjectivePerformance(obj);
                     return (
                         <div key={obj.id}>
@@ -130,7 +131,7 @@ const ObjectiveProgressBlock = ({ objectives }: { objectives: Objective[] }) => 
                             <Progress value={performance} className="h-2" />
                         </div>
                     )
-                })}
+                }) : <p className="text-sm text-muted-foreground">Nenhum objetivo encontrado.</p>}
             </div>
         </DashboardBlock>
     )
@@ -177,8 +178,27 @@ const PendingActionsBlock = ({ actionPlans }: { actionPlans: ActionPlan[] }) => 
 }
 
 export default function DashboardPage() {
-    const data = getOrganizationData();
-    const allObjectives = data.perspectives.flatMap(p => p.objectives);
+    const [perspectives, setPerspectives] = useState<Perspective[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const data = await getPerspectives();
+            setPerspectives(data);
+            setLoading(false);
+        };
+        fetchData();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="flex justify-center items-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        )
+    }
+
+    const allObjectives = perspectives.flatMap(p => p.objectives);
     const allKpis = allObjectives.flatMap(o => o.kpis);
     const allActionPlans = allObjectives.flatMap(o => o.actionPlans);
     
@@ -209,7 +229,7 @@ export default function DashboardPage() {
              <StatCard 
                 title="Indicadores no Alvo"
                 value={`${onTargetKpis}/${allKpis.length}`}
-                change={`${(onTargetKpis / allKpis.length * 100).toFixed(0)}%`}
+                change={allKpis.length > 0 ? `${(onTargetKpis / allKpis.length * 100).toFixed(0)}%` : '0%'}
                 changeColor="text-success"
                 changeIcon={<ArrowUp />}
             />
@@ -227,7 +247,7 @@ export default function DashboardPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
            <ActionStatusBlock plans={allActionPlans} />
-           <PerspectiveProgressBlock perspectives={data.perspectives} />
+           <PerspectiveProgressBlock perspectives={perspectives} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

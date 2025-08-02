@@ -1,13 +1,12 @@
+
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { getAllActionPlans } from "@/lib/data";
 import type { Department, ActionPlan } from "@/lib/types";
 import ActionPlanTable from "./action-plan-table";
 import { Building2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 
-export default function DepartmentView() {
-  const allActionPlans = getAllActionPlans();
+export default function DepartmentView({ allActionPlans }: { allActionPlans: ActionPlan[]}) {
 
   const plansByDepartment = allActionPlans.reduce((acc, plan) => {
     if (!acc[plan.department]) {

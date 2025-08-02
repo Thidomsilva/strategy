@@ -1,17 +1,29 @@
 
+'use client';
+
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getTeamMembers } from '@/lib/firebase/firestore';
+import type { TeamMember } from '@/lib/types';
+import { Loader2 } from 'lucide-react';
 
-const teamMembers = [
-  { name: 'Ana Oliveira', role: 'CEO', avatar: '/avatars/01.png', initial: 'AO' },
-  { name: 'Carlos Pereira', role: 'CTO', avatar: '/avatars/02.png', initial: 'CP' },
-  { name: 'Maria Silva', role: 'Marketing Lead', avatar: '/avatars/03.png', initial: 'MS' },
-  { name: 'João Santos', role: 'Head de Vendas', avatar: '/avatars/04.png', initial: 'JS' },
-  { name: 'Sofia Costa', role: 'Desenvolvedora Sênior', avatar: '/avatars/05.png', initial: 'SC' },
-  { name: 'Miguel Almeida', role: 'Designer de Produto', avatar: '/avatars/06.png', initial: 'MA' },
-];
 
 export default function TeamPage() {
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getTeamMembers().then(data => {
+      setTeamMembers(data);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) {
+     return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+  }
+
   return (
     <div className="space-y-6">
        <Card>
@@ -25,7 +37,7 @@ export default function TeamPage() {
       
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {teamMembers.map((member) => (
-          <Card key={member.name} className="text-center shadow-sm hover:shadow-lg transition-shadow">
+          <Card key={member.id} className="text-center shadow-sm hover:shadow-lg transition-shadow">
             <CardContent className="flex flex-col items-center p-6">
               <Avatar className="h-24 w-24 mb-4">
                 <AvatarImage src={`https://placehold.co/128x128.png`} alt={member.name} data-ai-hint="profile picture" />

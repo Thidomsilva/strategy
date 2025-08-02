@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, BarChart, Target, AlertTriangle, ArrowDown } from "lucide-react";
-import { getOrganizationData } from '@/lib/data';
-import type { KPI, Objective, PerspectiveName } from '@/lib/types';
+import { Plus, BarChart, Target, AlertTriangle, ArrowDown, Loader2 } from "lucide-react";
+import { getPerspectives } from '@/lib/firebase/firestore';
+import type { KPI, Objective, Perspective, PerspectiveName } from '@/lib/types';
 import KpiCard from '@/components/kpi-card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -52,7 +52,7 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
                 unit,
                 // frequency is not part of the KPI type, so we won't add it for now
             };
-            onAddKpi(objectiveId, newKpi);
+            // onAddKpi(objectiveId, newKpi); // Firestore logic to be added
             // Reset form
             setObjectiveId(undefined);
             setName('');
@@ -74,12 +74,12 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Novo Indicador</DialogTitle>
+                    <DialogTitle>Novo Indicador (Em Breve)</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                      <div className="space-y-2">
                         <Label htmlFor="objective">Objetivo Estratégico *</Label>
-                        <Select value={objectiveId} onValueChange={setObjectiveId}>
+                        <Select value={objectiveId} onValueChange={setObjectiveId} disabled>
                             <SelectTrigger id="objective">
                                 <SelectValue placeholder="Selecione um objetivo" />
                             </SelectTrigger>
@@ -97,12 +97,12 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="name">Nome do Indicador *</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Receita Mensal Recorrente" />
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Receita Mensal Recorrente" disabled/>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                              <Label htmlFor="unit">Unidade *</Label>
-                             <Select value={unit} onValueChange={(value: KPI['unit']) => setUnit(value)}>
+                             <Select value={unit} onValueChange={(value: KPI['unit']) => setUnit(value)} disabled>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Selecione a unidade" />
                                 </SelectTrigger>
@@ -116,7 +116,7 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
                         </div>
                         <div className="space-y-2">
                              <Label htmlFor="frequency">Frequência</Label>
-                             <Select value={frequency} onValueChange={setFrequency}>
+                             <Select value={frequency} onValueChange={setFrequency} disabled>
                                 <SelectTrigger id="frequency">
                                     <SelectValue placeholder="Selecione a frequência" />
                                 </SelectTrigger>
@@ -133,11 +133,11 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="target">Meta *</Label>
-                            <Input id="target" type="number" placeholder="Valor da meta" value={target} onChange={(e) => setTarget(Number(e.target.value))} />
+                            <Input id="target" type="number" placeholder="Valor da meta" value={target} onChange={(e) => setTarget(Number(e.target.value))} disabled/>
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="current">Valor Atual</Label>
-                            <Input id="current" type="number" placeholder="Valor atual (opcional)" value={current} onChange={(e) => setCurrent(Number(e.target.value))} />
+                            <Input id="current" type="number" placeholder="Valor atual (opcional)" value={current} onChange={(e) => setCurrent(Number(e.target.value))} disabled/>
                         </div>
                     </div>
                 </div>
@@ -145,7 +145,7 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
                     <DialogClose asChild>
                         <Button variant="outline">Cancelar</Button>
                     </DialogClose>
-                    <Button onClick={handleSubmit}>Criar Indicador</Button>
+                    <Button onClick={handleSubmit} disabled>Criar Indicador</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -153,31 +153,25 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
 }
 
 export default function IndicadoresPage() {
-    const [organizationData, setOrganizationData] = useState(getOrganizationData());
+    const [perspectives, setPerspectives] = useState<Perspective[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const allObjectives = organizationData.perspectives.flatMap(p => 
+    useEffect(() => {
+        getPerspectives().then(data => {
+            setPerspectives(data);
+            setLoading(false);
+        });
+    }, []);
+
+    if (loading) {
+        return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+    }
+
+    const allObjectives = perspectives.flatMap(p => 
         p.objectives.map(o => ({...o, perspectiveName: p.name}))
     );
     
     const allKpis = allObjectives.flatMap(o => o.kpis);
-
-    const handleAddKpi = (objectiveId: string, newKpi: KPI) => {
-        setOrganizationData(prevData => {
-            const newPerspectives = prevData.perspectives.map(p => {
-                const newObjectives = p.objectives.map(o => {
-                    if (o.id === objectiveId) {
-                        return {
-                            ...o,
-                            kpis: [...o.kpis, newKpi]
-                        };
-                    }
-                    return o;
-                });
-                return { ...p, objectives: newObjectives };
-            });
-            return { ...prevData, perspectives: newPerspectives };
-        });
-    };
 
     const onTargetKpis = allKpis.filter(kpi => getKpiStatus(kpi) === 'onTarget').length;
     const attentionKpis = allKpis.filter(kpi => getKpiStatus(kpi) === 'attention').length;
@@ -190,7 +184,7 @@ export default function IndicadoresPage() {
                 <h1 className="text-3xl font-bold tracking-tight">Indicadores</h1>
                 <p className="text-muted-foreground">Monitore e gerencie seus KPIs estratégicos</p>
                 </div>
-                <AddKpiForm objectives={allObjectives} onAddKpi={handleAddKpi} />
+                <AddKpiForm objectives={allObjectives} onAddKpi={() => {}} />
             </div>
 
             <Tabs defaultValue="overview">
@@ -214,7 +208,7 @@ export default function IndicadoresPage() {
                             <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-24 text-center">
                                 <p className="text-muted-foreground">Nenhum indicador para exibir na visão geral.</p>
                                 <div className="mt-4">
-                                    <AddKpiForm objectives={allObjectives} onAddKpi={handleAddKpi} />
+                                    <AddKpiForm objectives={allObjectives} onAddKpi={() => {}} />
                                 </div>
                             </div>
                         )}

@@ -1,12 +1,12 @@
 
 "use client"
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { getOrganizationData, getMonthlyGoals } from "@/lib/data";
+import { getPerspectives, getMonthlyGoals } from "@/lib/firebase/firestore";
 import type { Objective, Perspective, KPI, MonthlyGoalData } from "@/lib/types";
-import { Target, TrendingUp } from "lucide-react";
+import { Target, TrendingUp, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +81,7 @@ const GoalTable = ({ kpi, goals }: { kpi: KPI, goals: MonthlyGoalData[] }) => {
                                 <td className="py-3 px-4 font-medium">% Atingimento</td>
                                 {months.map(m => {
                                     const goal = goals.find(g => g.month === m);
-                                    const achievement = goal && goal.planned ? (goal.achieved || 0) / goal.planned * 100 : null;
+                                    const achievement = goal && goal.planned && goal.achieved ? (goal.achieved / goal.planned) * 100 : null;
                                     return (
                                         <td key={`achieve-${m}`} className="py-3 px-4 text-center">
                                             {achievement !== null && (
@@ -117,11 +117,34 @@ const GoalTable = ({ kpi, goals }: { kpi: KPI, goals: MonthlyGoalData[] }) => {
 
 
 export default function GoalsPage() {
-    const monthlyGoals = getMonthlyGoals();
-    const { perspectives } = getOrganizationData();
-    const allObjectives = perspectives.flatMap(p => p.objectives.map(o => ({...o, perspectiveName: p.name})));
+    const [monthlyGoals, setMonthlyGoals] = useState<Record<string, MonthlyGoalData[]>>({});
+    const [perspectives, setPerspectives] = useState<Perspective[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [selectedObjective, setSelectedObjective] = useState<Objective & { perspectiveName: string } | undefined>(undefined);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            const perspectivesData = await getPerspectives();
+            const goalsData = getMonthlyGoals(); // This is still mock data
+            setPerspectives(perspectivesData);
+            setMonthlyGoals(goalsData);
+            if (perspectivesData.length > 0 && perspectivesData[0].objectives.length > 0) {
+                 setSelectedObjective({
+                     ...perspectivesData[0].objectives[0],
+                     perspectiveName: perspectivesData[0].name
+                 });
+            }
+            setLoading(false);
+        };
+        fetchData();
+    }, []);
     
-    const [selectedObjective, setSelectedObjective] = useState<Objective & { perspectiveName: string } | undefined>(allObjectives[0]);
+    if (loading) {
+        return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+    }
+
+    const allObjectives = perspectives.flatMap(p => p.objectives.map(o => ({...o, perspectiveName: p.name})));
 
     const handleObjectiveChange = (objectiveId: string) => {
         setSelectedObjective(allObjectives.find(o => o.id === objectiveId));

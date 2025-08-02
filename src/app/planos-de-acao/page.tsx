@@ -1,10 +1,11 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Upload, List, Loader, CheckCircle, AlertCircle, CalendarIcon } from 'lucide-react';
-import { getAllActionPlans } from '@/lib/data';
+import { Plus, Upload, List, Loader, CheckCircle, AlertCircle, CalendarIcon, Loader2 } from 'lucide-react';
+import { getAllActionPlans } from '@/lib/firebase/firestore';
 import type { ActionPlan } from '@/lib/types';
 import ActionPlanTable from '@/components/action-plan-table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from '@/components/ui/dialog';
@@ -51,7 +52,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                 deadline: deadline.toISOString(),
                 department,
             };
-            onAddPlan(newPlan);
+            // onAddPlan(newPlan); // Firestore logic to be added
             // Reset form
             setName('');
             setResponsible('');
@@ -74,20 +75,20 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
             </DialogTrigger>
             <DialogContent className="sm:max-w-[625px]">
                 <DialogHeader>
-                    <DialogTitle>Novo Plano de Ação</DialogTitle>
+                    <DialogTitle>Novo Plano de Ação (Em Breve)</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                     <div className="space-y-2">
                         <Label htmlFor="name">Título *</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Digite o título do plano de ação" />
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Digite o título do plano de ação" disabled/>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="responsible">Responsável *</Label>
-                        <Input id="responsible" value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Nome do responsável" />
+                        <Input id="responsible" value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Nome do responsável" disabled/>
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="department">Setor *</Label>
-                         <Select value={department} onValueChange={(value: ActionPlan['department']) => setDepartment(value)}>
+                         <Select value={department} onValueChange={(value: ActionPlan['department']) => setDepartment(value)} disabled>
                             <SelectTrigger id="department">
                                 <SelectValue placeholder="Selecione o setor" />
                             </SelectTrigger>
@@ -104,7 +105,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="priority">Prioridade</Label>
-                            <Select value={priority} onValueChange={(value: ActionPlan['priority']) => setPriority(value)}>
+                            <Select value={priority} onValueChange={(value: ActionPlan['priority']) => setPriority(value)} disabled>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Selecione a prioridade" />
                                 </SelectTrigger>
@@ -117,7 +118,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="status">Status</Label>
-                            <Select value={status} onValueChange={(value: ActionPlan['status']) => setStatus(value)}>
+                            <Select value={status} onValueChange={(value: ActionPlan['status']) => setStatus(value)} disabled>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Selecione o status" />
                                 </SelectTrigger>
@@ -138,6 +139,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                                 <PopoverTrigger asChild>
                                     <Button
                                         variant={"outline"}
+                                        disabled
                                         className={cn(
                                             "w-full justify-start text-left font-normal",
                                             !startDate && "text-muted-foreground"
@@ -163,6 +165,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                                 <PopoverTrigger asChild>
                                     <Button
                                         variant={"outline"}
+                                        disabled
                                         className={cn(
                                             "w-full justify-start text-left font-normal",
                                             !deadline && "text-muted-foreground"
@@ -188,7 +191,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                     <DialogClose asChild>
                         <Button variant="outline">Cancelar</Button>
                     </DialogClose>
-                    <Button onClick={handleSubmit}>Criar</Button>
+                    <Button onClick={handleSubmit} disabled>Criar</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -196,10 +199,22 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
 }
 
 export default function ActionPlansPage() {
-  const [actionPlans, setActionPlans] = useState<ActionPlan[]>(getAllActionPlans());
+  const [actionPlans, setActionPlans] = useState<ActionPlan[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+      getAllActionPlans().then(data => {
+          setActionPlans(data);
+          setLoading(false);
+      });
+  }, []);
 
   const handleAddPlan = (newPlan: ActionPlan) => {
     setActionPlans(prevPlans => [...prevPlans, newPlan]);
+  }
+  
+  if (loading) {
+    return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
   }
 
   const totalActions = actionPlans.length;

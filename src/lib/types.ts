@@ -1,5 +1,4 @@
 
-
 export type ActionPlanStatus = 'Planejado' | 'Não Iniciado' | 'Em Progresso' | 'Concluído' | 'Em Espera';
 export type ActionPlanPriority = 'Alta' | 'Média' | 'Baixa';
 export type Department = 'Geral' | 'RH' | 'Financeiro' | 'Marketing' | 'Operações' | 'TI';
@@ -10,8 +9,8 @@ export interface ActionPlan {
   responsible: string;
   status: ActionPlanStatus;
   priority: ActionPlanPriority;
-  startDate: string;
-  deadline: string;
+  startDate: string; // Should be ISO string
+  deadline: string; // Should be ISO string
   department: Department;
 }
 
@@ -29,7 +28,7 @@ export interface Objective {
   description: string;
   responsible: string;
   priority: 'Alta' | 'Média' | 'Baixa';
-  deadline: string;
+  deadline: string; // Should be ISO string
   kpis: KPI[];
   actionPlans: ActionPlan[];
 }
@@ -37,11 +36,13 @@ export interface Objective {
 export type PerspectiveName = 'Financeira' | 'Cliente' | 'Processos Internos' | 'Aprendizado e Crescimento';
 
 export interface Perspective {
+  id: string; // Firestore document ID
   name: PerspectiveName;
   objectives: Objective[];
 }
 
 export interface TeamMember {
+  id: string; // Firestore document ID
   name: string;
   role: string;
   avatar: string;

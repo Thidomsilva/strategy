@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getOrganizationData, getSwotData } from "@/lib/data";
-import type { Perspective, PerspectiveName, Objective as ObjectiveType, SwotItem, TeamMember } from '@/lib/types';
-import { DollarSign, Users, Workflow, BrainCircuit, Plus, CalendarIcon, Edit, Trash2 } from 'lucide-react';
+import { getPerspectives, getTeamMembers, getSwotData, addObjective, addSwotItem, updateSwotItem, deleteSwotItem } from "@/lib/firebase/firestore";
+import type { Perspective, PerspectiveName, Objective as ObjectiveType, SwotItem, TeamMember, SWOT } from '@/lib/types';
+import { DollarSign, Users, Workflow, BrainCircuit, Plus, CalendarIcon, Edit, Trash2, Loader2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 
 const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
@@ -26,35 +27,56 @@ const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
   'Aprendizado e Crescimento': <BrainCircuit className="h-6 w-6 text-primary" />,
 };
 
-function AddObjectiveForm({ onAddObjective, perspectiveName, trigger, teamMembers }: { onAddObjective: (perspectiveName: PerspectiveName, objective: ObjectiveType) => void, perspectiveName?: PerspectiveName, trigger: React.ReactNode, teamMembers: TeamMember[] }) {
+function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger, teamMembers }: { onAddObjective: () => void, perspectives: Perspective[], perspectiveId?: Perspective['id'], trigger: React.ReactNode, teamMembers: TeamMember[] }) {
+    const { toast } = useToast();
     const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [priority, setPriority] = useState<ObjectiveType['priority']>('Média');
     const [deadline, setDeadline] = useState<Date | undefined>();
     const [responsible, setResponsible] = useState<string | undefined>();
-    const [perspective, setPerspective] = useState<PerspectiveName>(perspectiveName || 'Financeira');
+    const [selectedPerspectiveId, setSelectedPerspectiveId] = useState<Perspective['id'] | undefined>(perspectiveId);
+    
+    const perspectiveName = perspectives.find(p => p.id === selectedPerspectiveId)?.name;
 
-    const handleSubmit = () => {
-        if (name && deadline && responsible) {
-            const newObjective: ObjectiveType = {
-                id: `obj-${Date.now()}`,
+    const handleSubmit = async () => {
+        if (name && deadline && responsible && selectedPerspectiveId) {
+            const newObjective: Omit<ObjectiveType, 'id' | 'kpis' | 'actionPlans'> = {
                 name,
                 description,
                 priority,
                 deadline: deadline.toISOString(),
                 responsible,
-                kpis: [],
-                actionPlans: [],
             };
-            onAddObjective(perspective, newObjective);
-            // Reset form
-            setName('');
-            setDescription('');
-            setPriority('Média');
-            setDeadline(undefined);
-            setResponsible(undefined);
-            setOpen(false);
+            
+            try {
+                await addObjective(selectedPerspectiveId, newObjective);
+                toast({
+                    title: "Sucesso!",
+                    description: "Novo objetivo estratégico criado.",
+                });
+                onAddObjective(); // Callback to refresh data
+                // Reset form
+                setName('');
+                setDescription('');
+                setPriority('Média');
+                setDeadline(undefined);
+                setResponsible(undefined);
+                if (!perspectiveId) setSelectedPerspectiveId(undefined);
+                setOpen(false);
+            } catch (error) {
+                toast({
+                    title: "Erro",
+                    description: "Não foi possível criar o objetivo.",
+                    variant: "destructive"
+                });
+            }
+        } else {
+             toast({
+                title: "Campos obrigatórios",
+                description: "Por favor, preencha todos os campos obrigatórios (*).",
+                variant: "destructive"
+            });
         }
     };
 
@@ -68,7 +90,7 @@ function AddObjectiveForm({ onAddObjective, perspectiveName, trigger, teamMember
                     <DialogTitle className="flex items-center gap-2">
                       <Plus className="h-5 w-5" /> Novo Objetivo Estratégico
                     </DialogTitle>
-                    <CardDescription>Adicione um novo objetivo para a perspectiva <span className="font-semibold text-primary">{perspectiveName || perspective}</span></CardDescription>
+                    <CardDescription>Adicione um novo objetivo para a perspectiva <span className="font-semibold text-primary">{perspectiveName || '...'}</span></CardDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                     <div className="space-y-2">
@@ -79,18 +101,15 @@ function AddObjectiveForm({ onAddObjective, perspectiveName, trigger, teamMember
                         <Label htmlFor="description">Descrição</Label>
                         <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descreva detalhes do objetivo, metas específicas e como será medido..." />
                     </div>
-                     {!perspectiveName && (
+                     {!perspectiveId && (
                          <div className="space-y-2">
-                            <Label htmlFor="perspective">Perspectiva</Label>
-                            <Select value={perspective} onValueChange={(value: PerspectiveName) => setPerspective(value)}>
+                            <Label htmlFor="perspective">Perspectiva *</Label>
+                            <Select value={selectedPerspectiveId} onValueChange={(value: Perspective['id']) => setSelectedPerspectiveId(value)}>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Selecione a perspectiva" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="Financeira">Financeira</SelectItem>
-                                    <SelectItem value="Cliente">Cliente</SelectItem>
-                                    <SelectItem value="Processos Internos">Processos Internos</SelectItem>
-                                    <SelectItem value="Aprendizado e Crescimento">Aprendizado e Crescimento</SelectItem>
+                                    {perspectives.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                         </div>
@@ -143,11 +162,10 @@ function AddObjectiveForm({ onAddObjective, perspectiveName, trigger, teamMember
                             </SelectTrigger>
                             <SelectContent>
                                 {teamMembers.map(member => (
-                                    <SelectItem key={member.name} value={member.name}>{member.name}</SelectItem>
+                                    <SelectItem key={member.id} value={member.name}>{member.name}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
-                        <p className="text-xs text-muted-foreground">Carregando usuários...</p>
                     </div>
                 </div>
                 <DialogFooter>
@@ -163,7 +181,7 @@ function AddObjectiveForm({ onAddObjective, perspectiveName, trigger, teamMember
     );
 }
 
-const PerspectiveCard = ({ perspective, onAddObjective, teamMembers }: { perspective: Perspective; onAddObjective: (perspectiveName: PerspectiveName, objective: ObjectiveType) => void, teamMembers: TeamMember[] }) => {
+const PerspectiveCard = ({ perspective, onAddObjective, teamMembers, perspectives }: { perspective: Perspective; onAddObjective: () => void, teamMembers: TeamMember[], perspectives: Perspective[] }) => {
   return (
     <Card className="shadow-sm">
       <CardHeader>
@@ -173,9 +191,10 @@ const PerspectiveCard = ({ perspective, onAddObjective, teamMembers }: { perspec
             <span>{perspective.name}</span>
           </div>
           <AddObjectiveForm
-            perspectiveName={perspective.name}
+            perspectiveId={perspective.id}
             onAddObjective={onAddObjective}
             teamMembers={teamMembers}
+            perspectives={perspectives}
             trigger={
               <Button variant="ghost" size="sm">
                 <Plus className="h-4 w-4 mr-2" />
@@ -213,12 +232,19 @@ const FundamentosView = () => (
 )
 
 const EditSwotItemForm = ({ item, onUpdate, trigger }: { item: SwotItem, onUpdate: (item: SwotItem) => void, trigger: React.ReactNode }) => {
+    const { toast } = useToast();
     const [open, setOpen] = useState(false);
     const [title, setTitle] = useState(item.title);
 
-    const handleSubmit = () => {
-        onUpdate({ ...item, title });
-        setOpen(false);
+    const handleSubmit = async () => {
+        try {
+            await updateSwotItem(item.id, { title });
+            onUpdate({ ...item, title });
+            toast({ title: "Sucesso", description: "Item SWOT atualizado." });
+            setOpen(false);
+        } catch {
+            toast({ title: "Erro", description: "Não foi possível atualizar o item.", variant: 'destructive' });
+        }
     };
 
     return (
@@ -244,19 +270,34 @@ const EditSwotItemForm = ({ item, onUpdate, trigger }: { item: SwotItem, onUpdat
     );
 };
 
-const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, onUpdateItem, onDeleteItem, placeholder }: { title: string, items: SwotItem[], colorClass: string, category: keyof ReturnType<typeof getSwotData>, onAddItem: (category: keyof ReturnType<typeof getSwotData>, item: SwotItem) => void, onUpdateItem: (category: keyof ReturnType<typeof getSwotData>, item: SwotItem) => void, onDeleteItem: (category: keyof ReturnType<typeof getSwotData>, itemId: string) => void, placeholder: string }) => {
+const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, onUpdateItem, onDeleteItem, placeholder }: { title: string, items: SwotItem[], colorClass: string, category: keyof SWOT, onAddItem: (category: keyof SWOT, item: SwotItem) => void, onUpdateItem: (category: keyof SWOT, item: SwotItem) => void, onDeleteItem: (category: keyof SWOT, itemId: string) => void, placeholder: string }) => {
     const [newItemTitle, setNewItemTitle] = useState("");
+    const { toast } = useToast();
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (newItemTitle.trim()) {
-            onAddItem(category, {
-                id: `${category}-${Date.now()}`,
-                title: newItemTitle,
-                description: "", 
-            });
-            setNewItemTitle("");
+            try {
+                const newItem = { title: newItemTitle, description: "" };
+                const newId = await addSwotItem(category, newItem);
+                onAddItem(category, { id: newId, ...newItem });
+                setNewItemTitle("");
+                toast({ title: "Sucesso", description: "Item adicionado à análise SWOT." });
+            } catch {
+                toast({ title: "Erro", description: "Não foi possível adicionar o item.", variant: 'destructive' });
+            }
         }
     }
+    
+     const handleDelete = async (itemId: string) => {
+        try {
+            await deleteSwotItem(itemId);
+            onDeleteItem(category, itemId);
+            toast({ title: "Sucesso", description: "Item removido." });
+        } catch {
+            toast({ title: "Erro", description: "Não foi possível remover o item.", variant: 'destructive' });
+        }
+    }
+
 
     return (
         <div className="space-y-3">
@@ -277,7 +318,7 @@ const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, onUpd
                                             </Button>
                                         }
                                     />
-                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => onDeleteItem(category, item.id)}>
+                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleDelete(item.id)}>
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
                                 </div>
@@ -299,28 +340,36 @@ const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, onUpd
 }
 
 const SwotView = () => {
-  const [swot, setSwot] = useState(getSwotData());
+  const [swot, setSwot] = useState<SWOT | null>(null);
 
-  const handleAddItem = (category: keyof typeof swot, item: SwotItem) => {
-    setSwot(prevSwot => ({
+  useEffect(() => {
+      getSwotData().then(setSwot);
+  }, []);
+
+  const handleAddItem = (category: keyof SWOT, item: SwotItem) => {
+    setSwot(prevSwot => prevSwot ? ({
         ...prevSwot,
         [category]: [...prevSwot[category], item]
-    }));
+    }) : null);
   }
 
-  const handleUpdateItem = (category: keyof typeof swot, updatedItem: SwotItem) => {
-    setSwot(prevSwot => ({
+  const handleUpdateItem = (category: keyof SWOT, updatedItem: SwotItem) => {
+    setSwot(prevSwot => prevSwot ? ({
         ...prevSwot,
         [category]: prevSwot[category].map(item => item.id === updatedItem.id ? updatedItem : item)
-    }));
+    }) : null);
   };
 
-  const handleDeleteItem = (category: keyof typeof swot, itemId: string) => {
-    setSwot(prevSwot => ({
+  const handleDeleteItem = (category: keyof SWOT, itemId: string) => {
+    setSwot(prevSwot => prevSwot ? ({
         ...prevSwot,
         [category]: prevSwot[category].filter(item => item.id !== itemId)
-    }));
+    }) : null);
   };
+
+  if (!swot) {
+      return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+  }
 
   return (
     <div className="space-y-6">
@@ -371,22 +420,25 @@ const SwotView = () => {
 }
 
 export default function StrategyPage() {
-  const [data, setData] = useState(getOrganizationData());
+  const [perspectives, setPerspectives] = useState<Perspective[]>([]);
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleAddObjective = (perspectiveName: PerspectiveName, newObjective: ObjectiveType) => {
-      setData(prevData => {
-          const newPerspectives = prevData.perspectives.map(p => {
-              if (p.name === perspectiveName) {
-                  return {
-                      ...p,
-                      objectives: [...p.objectives, newObjective]
-                  };
-              }
-              return p;
-          });
-          return { ...prevData, perspectives: newPerspectives };
-      });
-  };
+  const fetchData = async () => {
+      setLoading(true);
+      const [perspectivesData, teamMembersData] = await Promise.all([getPerspectives(), getTeamMembers()]);
+      setPerspectives(perspectivesData);
+      setTeamMembers(teamMembersData);
+      setLoading(false);
+  }
+
+  useEffect(() => {
+      fetchData();
+  }, []);
+
+  const handleObjectiveAdded = () => {
+      fetchData(); // Refetch all data when an objective is added
+  }
 
   return (
     <div className="space-y-6">
@@ -396,11 +448,12 @@ export default function StrategyPage() {
           <p className="text-muted-foreground">Defina missão, visão, valores e objetivos estratégicos</p>
         </div>
         <AddObjectiveForm
-            onAddObjective={handleAddObjective}
-            teamMembers={data.teamMembers}
+            onAddObjective={handleObjectiveAdded}
+            teamMembers={teamMembers}
+            perspectives={perspectives}
             trigger={
-                <Button>
-                    <Plus className="mr-2 h-4 w-4" />
+                <Button disabled={loading}>
+                    {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                     Novo Objetivo
                 </Button>
             }
@@ -419,11 +472,15 @@ export default function StrategyPage() {
         </TabsContent>
 
         <TabsContent value="bsc" className="mt-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {data.perspectives.map((perspective) => (
-              <PerspectiveCard key={perspective.name} perspective={perspective} onAddObjective={handleAddObjective} teamMembers={data.teamMembers} />
-            ))}
-          </div>
+          {loading ? (
+             <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+          ) : (
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {perspectives.map((perspective) => (
+                  <PerspectiveCard key={perspective.id} perspective={perspective} onAddObjective={handleObjectiveAdded} teamMembers={teamMembers} perspectives={perspectives} />
+                ))}
+             </div>
+          )}
         </TabsContent>
         
         <TabsContent value="swot" className="mt-4">
