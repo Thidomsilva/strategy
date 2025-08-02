@@ -40,3 +40,23 @@ export interface OrganizationData {
   values: string[];
   perspectives: Perspective[];
 }
+
+export interface SwotItem {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface SWOT {
+  strengths: SwotItem[];
+  weaknesses: SwotItem[];
+  opportunities: SwotItem[];
+  threats: SwotItem[];
+}
+
+export interface MonthlyGoal {
+    month: string;
+    goal: number;
+    achieved: number;
+    kpiId: string;
+}
