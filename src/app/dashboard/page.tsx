@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useEffect, useState } from 'react';
@@ -183,9 +184,15 @@ export default function DashboardPage() {
 
     useEffect(() => {
         const fetchData = async () => {
-            const data = await getPerspectives();
-            setPerspectives(data);
-            setLoading(false);
+            setLoading(true);
+            try {
+                const data = await getPerspectives();
+                setPerspectives(data);
+            } catch (error) {
+                console.error("Failed to fetch perspectives:", error);
+            } finally {
+                setLoading(false);
+            }
         };
         fetchData();
     }, []);

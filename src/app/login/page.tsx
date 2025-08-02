@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { StrategyLogo } from '@/components/logo';
 import { seedDatabase } from '@/lib/firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -13,23 +14,28 @@ import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
 
   const handleSeed = async () => {
+    setIsSeeding(true);
     try {
       await seedDatabase();
       toast({
         title: 'Sucesso!',
         description: 'O banco de dados foi populado com os dados iniciais.',
+        variant: 'default',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao popular o banco de dados:", error);
       toast({
         title: 'Erro',
-        description: 'Ocorreu um erro ao popular o banco de dados. Verifique o console.',
+        description: error.message || 'Ocorreu um erro ao popular o banco de dados. Verifique o console.',
         variant: 'destructive',
       });
+    } finally {
+        setIsSeeding(false);
     }
   };
   
@@ -87,8 +93,9 @@ export default function LoginPage() {
             
              <div className="text-center text-xs text-muted-foreground pt-4">
                 <p>É a primeira vez aqui? Popule o banco de dados antes de entrar.</p>
-                <Button variant="link" onClick={handleSeed} className="text-xs">
-                    Popular Banco de Dados
+                <Button variant="link" onClick={handleSeed} className="text-xs" disabled={isSeeding}>
+                    {isSeeding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    {isSeeding ? 'Populando...' : 'Popular Banco de Dados'}
                 </Button>
             </div>
           </CardContent>

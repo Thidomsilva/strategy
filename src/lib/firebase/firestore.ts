@@ -106,14 +106,11 @@ const initialData = {
 
 // Function to seed the database with initial data
 export async function seedDatabase() {
-  const seedingControlDocRef = doc(db, 'internal', 'seeding');
+  const seedingControlDocRef = doc(db, 'internal', 'seedingControl');
   const seedingControlDoc = await getDoc(seedingControlDocRef);
 
   if (seedingControlDoc.exists()) {
     console.log("Database already seeded. Skipping.");
-    // Even if seeded, we can throw an error or notify the user that it's already done.
-    // For this use case, we'll allow re-seeding if desired, but log it.
-    // To prevent re-seeding, you could simply `return;` here.
     throw new Error("O banco de dados já foi populado com os dados iniciais.");
   }
   

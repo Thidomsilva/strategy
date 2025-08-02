@@ -1,5 +1,19 @@
-import LoginPage from "./login/page";
+
+"use client";
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
-  return <LoginPage />;
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace('/login');
+  }, [router]);
+
+  return (
+    <div className="flex h-screen w-screen items-center justify-center">
+      <p>Redirecionando para a página de login...</p>
+    </div>
+  );
 }
