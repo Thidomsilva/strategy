@@ -6,12 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getOrganizationData, getSwotData } from "@/lib/data";
-import type { Perspective, PerspectiveName, Objective as ObjectiveType, SwotItem } from '@/lib/types';
-import { DollarSign, Users, Workflow, BrainCircuit, Plus } from 'lucide-react';
+import type { Perspective, PerspectiveName, Objective as ObjectiveType, SwotItem, TeamMember } from '@/lib/types';
+import { DollarSign, Users, Workflow, BrainCircuit, Plus, CalendarIcon } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+
 
 const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
   Financeira: <DollarSign className="h-6 w-6 text-primary" />,
@@ -20,21 +26,34 @@ const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
   'Aprendizado e Crescimento': <BrainCircuit className="h-6 w-6 text-primary" />,
 };
 
-function AddObjectiveForm({ onAddObjective, perspectiveName, trigger }: { onAddObjective: (perspectiveName: PerspectiveName, objective: ObjectiveType) => void, perspectiveName?: PerspectiveName, trigger: React.ReactNode }) {
+function AddObjectiveForm({ onAddObjective, perspectiveName, trigger, teamMembers }: { onAddObjective: (perspectiveName: PerspectiveName, objective: ObjectiveType) => void, perspectiveName?: PerspectiveName, trigger: React.ReactNode, teamMembers: TeamMember[] }) {
     const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
+    const [description, setDescription] = useState("");
+    const [priority, setPriority] = useState<ObjectiveType['priority']>('Média');
+    const [deadline, setDeadline] = useState<Date | undefined>();
+    const [responsible, setResponsible] = useState<string | undefined>();
     const [perspective, setPerspective] = useState<PerspectiveName>(perspectiveName || 'Financeira');
 
     const handleSubmit = () => {
-        if (name) {
+        if (name && deadline && responsible) {
             const newObjective: ObjectiveType = {
                 id: `obj-${Date.now()}`,
                 name,
+                description,
+                priority,
+                deadline: deadline.toISOString(),
+                responsible,
                 kpis: [],
                 actionPlans: [],
             };
             onAddObjective(perspective, newObjective);
+            // Reset form
             setName('');
+            setDescription('');
+            setPriority('Média');
+            setDeadline(undefined);
+            setResponsible(undefined);
             setOpen(false);
         }
     };
@@ -44,16 +63,23 @@ function AddObjectiveForm({ onAddObjective, perspectiveName, trigger }: { onAddO
             <DialogTrigger asChild>
                 {trigger}
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="sm:max-w-[625px]">
                 <DialogHeader>
-                    <DialogTitle>Adicionar Novo Objetivo Estratégico</DialogTitle>
+                    <DialogTitle className="flex items-center gap-2">
+                      <Plus className="h-5 w-5" /> Novo Objetivo Estratégico
+                    </DialogTitle>
+                    <CardDescription>Adicione um novo objetivo para a perspectiva <span className="font-semibold text-primary">{perspectiveName || perspective}</span></CardDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                        <Label htmlFor="name">Nome do Objetivo</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aumentar a Receita" />
+                        <Label htmlFor="name">Nome do Objetivo *</Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aumentar receita em 20%" />
                     </div>
-                    {!perspectiveName && (
+                     <div className="space-y-2">
+                        <Label htmlFor="description">Descrição</Label>
+                        <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descreva detalhes do objetivo, metas específicas e como será medido..." />
+                    </div>
+                     {!perspectiveName && (
                          <div className="space-y-2">
                             <Label htmlFor="perspective">Perspectiva</Label>
                             <Select value={perspective} onValueChange={(value: PerspectiveName) => setPerspective(value)}>
@@ -69,19 +95,75 @@ function AddObjectiveForm({ onAddObjective, perspectiveName, trigger }: { onAddO
                             </Select>
                         </div>
                     )}
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="priority">Prioridade</Label>
+                             <Select value={priority} onValueChange={(value: ObjectiveType['priority']) => setPriority(value)}>
+                                <SelectTrigger id="priority">
+                                    <SelectValue placeholder="Selecione a prioridade" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Alta">Alta</SelectItem>
+                                    <SelectItem value="Média">Média</SelectItem>
+                                    <SelectItem value="Baixa">Baixa</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="deadline">Prazo *</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full justify-start text-left font-normal",
+                                            !deadline && "text-muted-foreground"
+                                        )}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {deadline ? format(deadline, "PPP", { timeZone: 'UTC' }) : <span>dd/mm/aaaa</span>}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar
+                                        mode="single"
+                                        selected={deadline}
+                                        onSelect={setDeadline}
+                                        initialFocus
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="responsible">Responsável *</Label>
+                        <Select value={responsible} onValueChange={setResponsible}>
+                            <SelectTrigger id="responsible">
+                                <SelectValue placeholder="Selecione um responsável" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {teamMembers.map(member => (
+                                    <SelectItem key={member.name} value={member.name}>{member.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <p className="text-xs text-muted-foreground">Carregando usuários...</p>
+                    </div>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button variant="outline">Cancelar</Button>
                     </DialogClose>
-                    <Button onClick={handleSubmit}>Salvar</Button>
+                    <Button onClick={handleSubmit}>
+                      <Plus className="mr-2 h-4 w-4" /> Criar Objetivo
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
     );
 }
 
-const PerspectiveCard = ({ perspective, onAddObjective }: { perspective: Perspective; onAddObjective: (perspectiveName: PerspectiveName, objective: ObjectiveType) => void }) => {
+const PerspectiveCard = ({ perspective, onAddObjective, teamMembers }: { perspective: Perspective; onAddObjective: (perspectiveName: PerspectiveName, objective: ObjectiveType) => void, teamMembers: TeamMember[] }) => {
   return (
     <Card className="shadow-sm">
       <CardHeader>
@@ -93,6 +175,7 @@ const PerspectiveCard = ({ perspective, onAddObjective }: { perspective: Perspec
           <AddObjectiveForm
             perspectiveName={perspective.name}
             onAddObjective={onAddObjective}
+            teamMembers={teamMembers}
             trigger={
               <Button variant="ghost" size="sm">
                 <Plus className="h-4 w-4 mr-2" />
@@ -246,6 +329,7 @@ export default function StrategyPage() {
         </div>
         <AddObjectiveForm
             onAddObjective={handleAddObjective}
+            teamMembers={data.teamMembers}
             trigger={
                 <Button>
                     <Plus className="mr-2 h-4 w-4" />
@@ -269,7 +353,7 @@ export default function StrategyPage() {
         <TabsContent value="bsc" className="mt-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {data.perspectives.map((perspective) => (
-              <PerspectiveCard key={perspective.name} perspective={perspective} onAddObjective={handleAddObjective} />
+              <PerspectiveCard key={perspective.name} perspective={perspective} onAddObjective={handleAddObjective} teamMembers={data.teamMembers} />
             ))}
           </div>
         </TabsContent>

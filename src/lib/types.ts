@@ -1,4 +1,5 @@
 
+
 export type ActionPlanStatus = 'Não Iniciado' | 'Em Progresso' | 'Concluído' | 'Em Espera';
 export type ActionPlanPriority = 'Alta' | 'Média' | 'Baixa';
 export type Department = 'RH' | 'Financeiro' | 'Marketing' | 'Operações' | 'TI';
@@ -24,6 +25,10 @@ export interface KPI {
 export interface Objective {
   id: string;
   name: string;
+  description: string;
+  responsible: string;
+  priority: 'Alta' | 'Média' | 'Baixa';
+  deadline: string;
   kpis: KPI[];
   actionPlans: ActionPlan[];
 }
@@ -35,11 +40,19 @@ export interface Perspective {
   objectives: Objective[];
 }
 
+export interface TeamMember {
+  name: string;
+  role: string;
+  avatar: string;
+  initial: string;
+}
+
 export interface OrganizationData {
   mission: string;
   vision: string;
   values: string[];
   perspectives: Perspective[];
+  teamMembers: TeamMember[];
 }
 
 export interface SwotItem {

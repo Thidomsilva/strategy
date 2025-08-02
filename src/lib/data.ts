@@ -1,4 +1,5 @@
 
+
 import type { OrganizationData, SWOT, MonthlyGoalData } from './types';
 
 const kpisData = {
@@ -26,6 +27,15 @@ const actionPlansData = {
   ],
 };
 
+const teamMembers = [
+  { name: 'Ana Oliveira', role: 'CEO', avatar: '/avatars/01.png', initial: 'AO' },
+  { name: 'Carlos Pereira', role: 'CTO', avatar: '/avatars/02.png', initial: 'CP' },
+  { name: 'Maria Silva', role: 'Marketing Lead', avatar: '/avatars/03.png', initial: 'MS' },
+  { name: 'João Santos', role: 'Head de Vendas', avatar: '/avatars/04.png', initial: 'JS' },
+  { name: 'Sofia Costa', role: 'Desenvolvedora Sênior', avatar: '/avatars/05.png', initial: 'SC' },
+  { name: 'Miguel Almeida', role: 'Designer de Produto', avatar: '/avatars/06.png', initial: 'MA' },
+];
+
 
 const organizationData: OrganizationData = {
   mission: 'Capacitar empresas com soluções tecnológicas inovadoras que impulsionam o crescimento e a eficiência.',
@@ -35,28 +45,29 @@ const organizationData: OrganizationData = {
     {
       name: 'Financeira',
       objectives: [
-        { id: 'obj-fin-1', name: 'Aumentar a Receita em 20%', kpis: [kpisData.finance[0]], actionPlans: actionPlansData['obj-fin-1'] || [] },
+        { id: 'obj-fin-1', name: 'Aumentar a Receita em 20%', description: '', deadline: '2024-12-31', priority: 'Alta', responsible: 'Ana Oliveira', kpis: [kpisData.finance[0]], actionPlans: actionPlansData['obj-fin-1'] || [] },
       ],
     },
     {
       name: 'Cliente',
       objectives: [
-         { id: 'obj-cust-1', name: 'Melhorar a Satisfação do Cliente', kpis: [kpisData.customer[0]], actionPlans: actionPlansData['obj-cust-1'] || [] },
+         { id: 'obj-cust-1', name: 'Melhorar a Satisfação do Cliente', description: '', deadline: '2024-12-31', priority: 'Alta', responsible: 'Maria Silva', kpis: [kpisData.customer[0]], actionPlans: actionPlansData['obj-cust-1'] || [] },
       ],
     },
     {
       name: 'Processos Internos',
       objectives: [
-        { id: 'obj-proc-1', name: 'Automatizar processo de vendas', kpis: kpisData.processes, actionPlans: [] },
+        { id: 'obj-proc-1', name: 'Automatizar processo de vendas', description: '', deadline: '2024-12-31', priority: 'Média', responsible: 'Carlos Pereira', kpis: kpisData.processes, actionPlans: [] },
       ],
     },
     {
       name: 'Aprendizado e Crescimento',
       objectives: [
-        { id: 'obj-learn-1', name: 'Capacitar a Equipe Técnica', kpis: kpisData.learning, actionPlans: [] },
+        { id: 'obj-learn-1', name: 'Capacitar a Equipe Técnica', description: '', deadline: '2024-12-31', priority: 'Média', responsible: 'Sofia Costa', kpis: kpisData.learning, actionPlans: [] },
       ],
     },
   ],
+  teamMembers: teamMembers,
 };
 
 const swotData: SWOT = {
