@@ -50,7 +50,7 @@ export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
               <TableCell className={cn("font-semibold", priorityColors[plan.priority])}>
                 {plan.priority}
               </TableCell>
-              <TableCell>{new Date(plan.deadline).toLocaleDateString()}</TableCell>
+              <TableCell>{new Date(plan.deadline).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</TableCell>
             </TableRow>
           ))}
         </TableBody>
