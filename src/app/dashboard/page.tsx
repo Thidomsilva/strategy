@@ -2,7 +2,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CheckSquare, Circle, TrendingUp, AlertTriangle, Target, BarChart2, Calendar, ListTodo, ArrowDown, ArrowUp } from 'lucide-react';
+import { CheckSquare, Circle, Target, BarChart2, Calendar, ListTodo, ArrowDown, ArrowUp } from 'lucide-react';
 import { getOrganizationData, getMonthlyGoals } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
@@ -39,7 +39,7 @@ const StatCard = ({ title, value, change, changeValue, changeColor, changeIcon }
 const DashboardBlock = ({ title, icon, children, className }: { title: string, icon: React.ReactNode, children: React.ReactNode, className?: string }) => (
     <Card className={cn("shadow-sm", className)}>
         <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold text-gray-700">
                 {icon}
                 <span>{title}</span>
             </CardTitle>
@@ -106,51 +106,6 @@ const PerspectiveProgressBlock = ({ perspectives }: { perspectives: Perspective[
     );
 };
 
-const MonthlyEvolutionBlock = () => {
-    const goals = getMonthlyGoals();
-    const allKpis = getOrganizationData().perspectives.flatMap(p => p.objectives).flatMap(o => o.kpis);
-    const monthlyPerformance: { [month: string]: { planned: number, achieved: number } } = {};
-
-    for (const kpiId in goals) {
-        const kpi = allKpis.find(k => k.id === kpiId);
-        if (kpi) {
-            goals[kpiId].forEach(goal => {
-                if (goal.achieved !== null && goal.planned !== null && goal.planned > 0) {
-                    if (!monthlyPerformance[goal.month]) {
-                        monthlyPerformance[goal.month] = { planned: 0, achieved: 0 };
-                    }
-                    // Normalize to a common scale if needed, for now just sum up
-                    monthlyPerformance[goal.month].planned += goal.planned;
-                    monthlyPerformance[goal.month].achieved += goal.achieved;
-                }
-            });
-        }
-    }
-    
-    const evolutionData = Object.entries(monthlyPerformance)
-        .map(([month, data]) => ({
-            month,
-            performance: data.planned > 0 ? (data.achieved / data.planned) * 100 : 0
-        }))
-        .slice(0, 5); // Display first 5 months with data
-
-    return (
-        <DashboardBlock title="Evolução Mensal" icon={<Calendar className="text-primary" />}>
-            <div className="space-y-4">
-                {evolutionData.map(item => (
-                    <div key={item.month} className="flex items-center justify-between">
-                         <div className="flex items-center gap-3">
-                            <div className="w-1 h-6 bg-border" />
-                            <span className="text-sm text-muted-foreground">{item.month}</span>
-                         </div>
-                        <span className="font-semibold">{item.performance.toFixed(0)}%</span>
-                    </div>
-                ))}
-            </div>
-        </DashboardBlock>
-    );
-};
-
 const ObjectiveProgressBlock = ({ objectives }: { objectives: Objective[] }) => {
     const getPerformanceColor = (performance) => {
         if (performance >= 90) return "text-success";
@@ -159,7 +114,7 @@ const ObjectiveProgressBlock = ({ objectives }: { objectives: Objective[] }) => 
     }
 
     return (
-         <DashboardBlock title="Progresso dos Objetivos" icon={<BarChart2 className="text-primary" />}>
+         <DashboardBlock title="Progresso dos Objetivos" icon={<BarChart2 className="text-primary" />} className="lg:col-span-2">
             <div className="space-y-5">
                 {objectives.map(obj => {
                     const performance = getObjectivePerformance(obj);
@@ -195,7 +150,7 @@ const PendingActionsBlock = ({ actionPlans }: { actionPlans: ActionPlan[] }) => 
         <DashboardBlock title="Ações Pendentes" icon={<ListTodo className="text-primary" />}>
             {pendingActions.length > 0 ? (
                 <div className="space-y-4">
-                    {pendingActions.map(plan => (
+                    {pendingActions.slice(0, 5).map(plan => (
                         <div key={plan.id}>
                              <div className="flex items-start justify-between">
                                 <div>
@@ -270,19 +225,15 @@ export default function DashboardPage() {
             />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <ActionStatusBlock plans={allActionPlans} />
-            <PerspectiveProgressBlock perspectives={data.perspectives} />
-            <MonthlyEvolutionBlock />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+           <ActionStatusBlock plans={allActionPlans} />
+           <PerspectiveProgressBlock perspectives={data.perspectives} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <ObjectiveProgressBlock objectives={allObjectives} />
             <PendingActionsBlock actionPlans={allActionPlans} />
         </div>
-
     </div>
   );
 }
-
-    
