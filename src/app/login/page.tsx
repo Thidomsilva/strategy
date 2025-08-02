@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,9 +7,37 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { StrategyLogo } from '@/components/logo';
+import { seedDatabase } from '@/lib/firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const handleSeed = async () => {
+    try {
+      await seedDatabase();
+      toast({
+        title: 'Sucesso!',
+        description: 'O banco de dados foi populado com os dados iniciais.',
+      });
+    } catch (error) {
+      console.error("Erro ao popular o banco de dados:", error);
+      toast({
+        title: 'Erro',
+        description: 'Ocorreu um erro ao popular o banco de dados. Verifique o console.',
+        variant: 'destructive',
+      });
+    }
+  };
+  
+  const handleLogin = () => {
+    // Em um app real, aqui teria a lógica de autenticação.
+    // Por enquanto, apenas redirecionamos para o dashboard.
+    router.push('/dashboard');
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 h-screen w-full">
@@ -30,7 +57,7 @@ export default function LoginPage() {
                 <Label htmlFor="email">E-mail</Label>
                 <div className="relative">
                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input id="email" type="email" placeholder="seu@email.com" className="pl-10" />
+                    <Input id="email" type="email" placeholder="seu@email.com" className="pl-10" defaultValue="usuario@example.com" />
                 </div>
               </div>
 
@@ -43,6 +70,7 @@ export default function LoginPage() {
                         type={showPassword ? 'text' : 'password'}
                         placeholder="Digite sua senha"
                         className="pl-10 pr-10"
+                        defaultValue="123456"
                     />
                     <button
                         type="button"
@@ -55,11 +83,12 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <Button className="w-full" size="lg">Entrar</Button>
+            <Button className="w-full" size="lg" onClick={handleLogin}>Entrar</Button>
             
-            <div className="text-center">
-                <Button variant="link" className="text-sm font-medium">
-                    Recuperar meu acesso
+             <div className="text-center text-xs text-muted-foreground pt-4">
+                <p>É a primeira vez aqui? Popule o banco de dados antes de entrar.</p>
+                <Button variant="link" onClick={handleSeed} className="text-xs">
+                    Popular Banco de Dados
                 </Button>
             </div>
           </CardContent>

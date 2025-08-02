@@ -1,4 +1,3 @@
-
 import { collection, getDocs, doc, getDoc, writeBatch, addDoc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import type { OrganizationData, Perspective, Objective, KPI, ActionPlan, SWOT, TeamMember, MonthlyGoalData } from '../types';
@@ -112,7 +111,10 @@ export async function seedDatabase() {
 
   if (seedingControlDoc.exists()) {
     console.log("Database already seeded. Skipping.");
-    return;
+    // Even if seeded, we can throw an error or notify the user that it's already done.
+    // For this use case, we'll allow re-seeding if desired, but log it.
+    // To prevent re-seeding, you could simply `return;` here.
+    throw new Error("O banco de dados já foi populado com os dados iniciais.");
   }
   
   console.log("Seeding database...");
@@ -141,27 +143,27 @@ export async function seedDatabase() {
   })
 
   // Seed Perspectives and subcollections
-  initialData.perspectives.forEach(p => {
+  for (const p of initialData.perspectives) {
     const perspectiveDocRef = doc(collection(db, 'perspectives'));
     const { objectives, ...perspectiveData } = p;
     batch.set(perspectiveDocRef, perspectiveData);
 
-    objectives.forEach(o => {
+    for (const o of objectives) {
         const objectiveDocRef = doc(collection(db, `perspectives/${perspectiveDocRef.id}/objectives`));
         const { kpis, actionPlans, ...objectiveData } = o;
         batch.set(objectiveDocRef, objectiveData);
 
-        kpis.forEach(kpi => {
+        for (const kpi of kpis) {
             const kpiDocRef = doc(collection(db, `perspectives/${perspectiveDocRef.id}/objectives/${objectiveDocRef.id}/kpis`));
             batch.set(kpiDocRef, kpi);
-        });
+        }
 
-        actionPlans.forEach(ap => {
+        for (const ap of actionPlans) {
             const apDocRef = doc(collection(db, `perspectives/${perspectiveDocRef.id}/objectives/${objectiveDocRef.id}/actionPlans`));
             batch.set(apDocRef, ap);
-        });
-    });
-  });
+        }
+    }
+  }
 
   // Set the seeding control document
   batch.set(seedingControlDocRef, { seeded: true, seededAt: new Date().toISOString() });
@@ -172,20 +174,17 @@ export async function seedDatabase() {
 
 
 export async function getOrganizationData(): Promise<Omit<OrganizationData, 'perspectives' | 'teamMembers'>> {
-  await seedDatabase();
   const docRef = doc(db, 'organization', 'details');
   const docSnap = await getDoc(docRef);
 
   if (docSnap.exists()) {
     return docSnap.data() as OrganizationData;
   } else {
-    // This case should ideally not be reached if seeding is successful
-    throw new Error("Organization details not found!");
+    throw new Error("Organization details not found! Please seed the database first.");
   }
 }
 
 export async function getPerspectives(): Promise<Perspective[]> {
-    await seedDatabase(); // Ensure DB is seeded before fetching
     const perspectivesCol = collection(db, 'perspectives');
     const perspectivesSnapshot = await getDocs(perspectivesCol);
     const perspectivesList = perspectivesSnapshot.docs.map(d => ({ id: d.id, ...d.data() } as Perspective));
@@ -209,24 +208,26 @@ export async function getPerspectives(): Promise<Perspective[]> {
 }
 
 export async function getTeamMembers(): Promise<TeamMember[]> {
-  await seedDatabase(); // Ensure DB is seeded before fetching
   const teamCol = collection(db, 'teamMembers');
   const teamSnapshot = await getDocs(teamCol);
   return teamSnapshot.docs.map(d => ({ id: d.id, ...d.data()} as TeamMember));
 }
 
 export async function getSwotData(): Promise<SWOT> {
-  await seedDatabase(); // Ensure DB is seeded before fetching
   const swotCol = collection(db, 'swot');
   const swotSnapshot = await getDocs(swotCol);
   
-  return swotSnapshot.docs.reduce((acc, doc) => {
+  const swotData = { strengths: [], weaknesses: [], opportunities: [], threats: [] } as SWOT;
+
+  swotSnapshot.docs.forEach((doc) => {
       const data = doc.data();
-      if(data.category) {
-        acc[data.category as keyof SWOT].push({ id: doc.id, ...data } as any);
+      const category = data.category as keyof SWOT;
+      if (category && swotData[category]) {
+        swotData[category].push({ id: doc.id, ...data } as any);
       }
-      return acc;
-  }, { strengths: [], weaknesses: [], opportunities: [], threats: [] } as SWOT);
+  });
+
+  return swotData;
 }
 
 
