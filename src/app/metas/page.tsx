@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select"
 import { useState } from "react";
 import type { KPI } from "@/lib/types";
-import { ChartTooltipContent } from "@/components/ui/chart";
+import { ChartContainer, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 
 
 export default function GoalsPage() {
@@ -39,6 +39,17 @@ export default function GoalsPage() {
     if (selectedKpi?.unit === 'percentage') return formatPercentage(value);
     return value.toLocaleString('pt-BR');
   }
+
+  const chartConfig = {
+    meta: {
+      label: "Meta",
+      color: "hsl(var(--muted-foreground) / 0.5)",
+    },
+    realizado: {
+      label: "Realizado",
+      color: "hsl(var(--primary))",
+    },
+  } satisfies ChartConfig;
 
 
   return (
@@ -69,8 +80,8 @@ export default function GoalsPage() {
                         <CardDescription>Unidade: {selectedKpi.unit}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <ResponsiveContainer width="100%" height={400}>
-                            <BarChart data={chartData}>
+                       <ChartContainer config={chartConfig} className="min-h-[400px] w-full">
+                            <BarChart data={chartData} accessibilityLayer>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="name" />
                                 <YAxis tickFormatter={yAxisFormatter} />
@@ -84,10 +95,10 @@ export default function GoalsPage() {
                                   )}/>} 
                                 />
                                 <Legend />
-                                <Bar dataKey="meta" fill="hsl(var(--muted-foreground) / 0.5)" name="Meta" radius={[4, 4, 0, 0]} />
-                                <Bar dataKey="realizado" fill="hsl(var(--primary))" name="Realizado" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="meta" fill="var(--color-meta)" name="Meta" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="realizado" fill="var(--color-realizado)" name="Realizado" radius={[4, 4, 0, 0]} />
                             </BarChart>
-                        </ResponsiveContainer>
+                        </ChartContainer>
                     </CardContent>
                   </Card>
                 )}
