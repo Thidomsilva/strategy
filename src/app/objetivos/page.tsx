@@ -28,7 +28,7 @@ const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
   'Aprendizado e Crescimento': <BrainCircuit className="h-6 w-6 text-primary" />,
 };
 
-function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger, teamMembers }: { onAddObjective: () => void, perspectives: Perspective[], perspectiveId?: Perspective['id'], trigger: React.ReactNode, teamMembers: TeamMember[] }) {
+function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, trigger }: { onAddObjective: () => void, perspectives: Perspective[], teamMembers: TeamMember[], trigger: React.ReactNode }) {
     const { toast } = useToast();
     const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
@@ -36,7 +36,7 @@ function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger
     const [priority, setPriority] = useState<ObjectiveType['priority']>('Média');
     const [deadline, setDeadline] = useState<Date | undefined>();
     const [responsible, setResponsible] = useState<string | undefined>();
-    const [selectedPerspectiveId, setSelectedPerspectiveId] = useState<Perspective['id'] | undefined>(perspectiveId);
+    const [selectedPerspectiveId, setSelectedPerspectiveId] = useState<Perspective['id'] | undefined>();
     
     const perspectiveName = perspectives.find(p => p.id === selectedPerspectiveId)?.name;
 
@@ -63,7 +63,7 @@ function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger
                 setPriority('Média');
                 setDeadline(undefined);
                 setResponsible(undefined);
-                if (!perspectiveId) setSelectedPerspectiveId(undefined);
+                setSelectedPerspectiveId(undefined);
                 setOpen(false);
             } catch (error) {
                 toast({
@@ -96,19 +96,17 @@ function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
-                    {!perspectiveId && (
-                         <div className="space-y-2">
-                            <Label htmlFor="perspective">Perspectiva *</Label>
-                            <Select value={selectedPerspectiveId} onValueChange={(value: Perspective['id']) => setSelectedPerspectiveId(value)}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Selecione a perspectiva" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {perspectives.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    )}
+                     <div className="space-y-2">
+                        <Label htmlFor="perspective">Perspectiva *</Label>
+                        <Select value={selectedPerspectiveId} onValueChange={(value: Perspective['id']) => setSelectedPerspectiveId(value)}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Selecione a perspectiva" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {perspectives.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                    </div>
                     <div className="space-y-2">
                         <Label htmlFor="name">Nome do Objetivo *</Label>
                         <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aumentar receita em 20%" />
@@ -184,7 +182,7 @@ function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger
     );
 }
 
-const PerspectiveCard = ({ perspective, onAddObjective, teamMembers, perspectives }: { perspective: Perspective; onAddObjective: () => void, teamMembers: TeamMember[], perspectives: Perspective[] }) => {
+const PerspectiveCard = ({ perspective }: { perspective: Perspective; }) => {
   return (
     <Card className="shadow-sm">
       <CardHeader>
@@ -193,18 +191,6 @@ const PerspectiveCard = ({ perspective, onAddObjective, teamMembers, perspective
             {perspectiveIcons[perspective.name]}
             <span>{perspective.name}</span>
           </div>
-          <AddObjectiveForm
-            perspectiveId={perspective.id}
-            onAddObjective={onAddObjective}
-            teamMembers={teamMembers}
-            perspectives={perspectives}
-            trigger={
-              <Button variant="ghost" size="sm">
-                <Plus className="h-4 w-4 mr-2" />
-                Novo Objetivo
-              </Button>
-            }
-          />
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -480,7 +466,7 @@ export default function StrategyPage() {
           ) : (
              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {perspectives.map((perspective) => (
-                  <PerspectiveCard key={perspective.id} perspective={perspective} onAddObjective={handleObjectiveAdded} teamMembers={teamMembers} perspectives={perspectives} />
+                  <PerspectiveCard key={perspective.id} perspective={perspective} />
                 ))}
              </div>
           )}
