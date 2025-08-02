@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { CheckSquare, Circle, Target, BarChart2, Calendar, ListTodo, ArrowDown, ArrowUp } from 'lucide-react';
-import { getOrganizationData, getMonthlyGoals } from "@/lib/data";
+import { getOrganizationData } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -21,11 +21,11 @@ const getObjectivePerformance = (objective: Objective) => {
 
 const StatCard = ({ title, value, change, changeValue, changeColor, changeIcon }: { title: string, value: string, change?: string, changeValue?: string, changeColor?: string, changeIcon?: React.ReactNode }) => (
     <Card className="shadow-sm">
-        <CardHeader className="pb-4">
+        <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
         </CardHeader>
         <CardContent className="flex items-end justify-between">
-            <div className="text-3xl font-bold">{value}</div>
+            <div className="text-2xl md:text-3xl font-bold">{value}</div>
             {change && (
                 <div className={cn("flex items-center text-xs", changeColor || 'text-muted-foreground')}>
                     {changeIcon}
@@ -57,11 +57,11 @@ const ActionStatusBlock = ({ plans }: { plans: ActionPlan[] }) => {
     }, {} as Record<ActionPlan['status'], number>);
     
     const statusColors: Record<ActionPlan['status'], string> = {
-        'Em Progresso': 'bg-blue-500',
-        'Planejado': 'bg-purple-500',
-        'Concluído': 'bg-success',
-        'Em Espera': 'bg-yellow-500',
-        'Não Iniciado': 'bg-gray-500',
+        'Em Progresso': 'bg-blue-500/20 text-blue-600',
+        'Planejado': 'bg-purple-500/20 text-purple-600',
+        'Concluído': 'bg-success/20 text-success',
+        'Em Espera': 'bg-yellow-500/20 text-yellow-600',
+        'Não Iniciado': 'bg-gray-500/20 text-gray-600',
     }
 
     return (
@@ -70,7 +70,7 @@ const ActionStatusBlock = ({ plans }: { plans: ActionPlan[] }) => {
                 {Object.entries(statusCounts).map(([status, count]) => (
                     <div key={status} className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <span className={cn("h-2.5 w-2.5 rounded-full", statusColors[status as ActionPlan['status']])}></span>
+                            <span className={cn("h-2.5 w-2.5 rounded-full", statusColors[status as ActionPlan['status']].replace('text-', 'bg-'))}></span>
                             <span>{status}</span>
                         </div>
                         <span className="font-semibold">{count}</span>
@@ -107,7 +107,7 @@ const PerspectiveProgressBlock = ({ perspectives }: { perspectives: Perspective[
 };
 
 const ObjectiveProgressBlock = ({ objectives }: { objectives: Objective[] }) => {
-    const getPerformanceColor = (performance) => {
+    const getPerformanceColor = (performance: number) => {
         if (performance >= 90) return "text-success";
         if (performance >= 70) return "text-warning";
         return "text-destructive";
@@ -141,7 +141,7 @@ const PendingActionsBlock = ({ actionPlans }: { actionPlans: ActionPlan[] }) => 
         .filter(p => p.status !== 'Concluído')
         .sort((a,b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
 
-    const getDaysOverdue = (deadline) => {
+    const getDaysOverdue = (deadline: string) => {
         const diff = new Date().getTime() - new Date(deadline).getTime();
         return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
     }
@@ -152,7 +152,7 @@ const PendingActionsBlock = ({ actionPlans }: { actionPlans: ActionPlan[] }) => 
                 <div className="space-y-4">
                     {pendingActions.slice(0, 5).map(plan => (
                         <div key={plan.id}>
-                             <div className="flex items-start justify-between">
+                             <div className="flex items-start justify-between gap-4">
                                 <div>
                                     <p className="font-semibold text-sm">{plan.name}</p>
                                     <p className="text-xs text-destructive">Atrasado {getDaysOverdue(plan.deadline)} dias</p>
@@ -167,7 +167,7 @@ const PendingActionsBlock = ({ actionPlans }: { actionPlans: ActionPlan[] }) => 
                     ))}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+                <div className="flex flex-col items-center justify-center h-full text-muted-foreground p-4">
                     <CheckSquare className="h-10 w-10 mb-4 text-success" />
                     <span>Nenhuma ação pendente!</span>
                 </div>
@@ -194,11 +194,11 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
         <div>
-            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Dashboard</h1>
             <p className="text-muted-foreground">Visão geral dos seus indicadores estratégicos</p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <StatCard 
                 title="Evolução Geral"
                 value={`${overallPerformance.toFixed(0)}%`}
@@ -237,5 +237,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
