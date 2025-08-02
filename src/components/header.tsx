@@ -1,4 +1,6 @@
 
+'use client';
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -15,9 +17,25 @@ import {
   BookOpen
 } from "lucide-react";
 import { Icons } from "./icons";
+import { usePathname } from "next/navigation";
+
+const pageTitles: Record<string, string> = {
+    '/dashboard': 'Dashboard',
+    '/mapa-estrategico': 'Mapa Estratégico',
+    '/objetivos': 'Estratégia',
+    '/indicadores': 'Indicadores',
+    '/planos-de-acao': 'Planos de Ação',
+    '/metas': 'Metas',
+    '/equipe': 'Equipe',
+    '/manual': 'Manual do Sistema',
+    '/configuracoes': 'Configurações',
+};
 
 
 export default function Header() {
+  const pathname = usePathname();
+  const title = pageTitles[pathname] || 'Dashboard';
+
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
       <Sheet>
@@ -103,7 +121,7 @@ export default function Header() {
         </SheetContent>
       </Sheet>
       <div className="w-full flex-1">
-        <h1 className="text-lg font-semibold md:text-2xl">Dashboard</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">{title}</h1>
       </div>
     </header>
   );
