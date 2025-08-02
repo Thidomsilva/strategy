@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, BarChart, Target, AlertTriangle, ArrowDown, CalendarIcon } from "lucide-react";
+import { Plus, BarChart, Target, AlertTriangle, ArrowDown } from "lucide-react";
 import { getOrganizationData } from '@/lib/data';
-import type { KPI } from '@/lib/types';
+import type { KPI, Objective, PerspectiveName } from '@/lib/types';
 import KpiCard from '@/components/kpi-card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -33,28 +33,33 @@ const getKpiStatus = (kpi: KPI) => {
     return 'critical';
 }
 
-function AddKpiForm({ onAddKpi }: { onAddKpi: (kpi: KPI) => void }) {
+function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { perspectiveName: PerspectiveName })[], onAddKpi: (objectiveId: string, kpi: KPI) => void }) {
     const [open, setOpen] = useState(false);
+    const [objectiveId, setObjectiveId] = useState<string | undefined>();
     const [name, setName] = useState("");
+    const [unit, setUnit] = useState<KPI['unit']>('number');
+    const [frequency, setFrequency] = useState("Mensal");
     const [target, setTarget] = useState(0);
     const [current, setCurrent] = useState(0);
-    const [unit, setUnit] = useState<KPI['unit']>('number');
 
     const handleSubmit = () => {
-        if (name && target > 0) {
+        if (name && objectiveId && target > 0) {
             const newKpi: KPI = {
                 id: `kpi-${Date.now()}`,
                 name,
                 target,
                 current,
                 unit,
+                // frequency is not part of the KPI type, so we won't add it for now
             };
-            onAddKpi(newKpi);
+            onAddKpi(objectiveId, newKpi);
             // Reset form
+            setObjectiveId(undefined);
             setName('');
+            setUnit('number');
+            setFrequency('Mensal');
             setTarget(0);
             setCurrent(0);
-            setUnit('number');
             setOpen(false);
         }
     };
@@ -69,43 +74,78 @@ function AddKpiForm({ onAddKpi }: { onAddKpi: (kpi: KPI) => void }) {
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Adicionar Novo Indicador (KPI)</DialogTitle>
+                    <DialogTitle>Novo Indicador</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Nome do Indicador</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Receita Mensal" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                         <div className="space-y-2">
-                            <Label htmlFor="current">Valor Atual</Label>
-                            <Input id="current" type="number" value={current} onChange={(e) => setCurrent(Number(e.target.value))} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="target">Meta</Label>
-                            <Input id="target" type="number" value={target} onChange={(e) => setTarget(Number(e.target.value))} />
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="unit">Unidade</Label>
-                        <Select value={unit} onValueChange={(value: KPI['unit']) => setUnit(value)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Selecione a unidade" />
+                     <div className="space-y-2">
+                        <Label htmlFor="objective">Objetivo Estratégico *</Label>
+                        <Select value={objectiveId} onValueChange={setObjectiveId}>
+                            <SelectTrigger id="objective">
+                                <SelectValue placeholder="Selecione um objetivo" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="number">Número</SelectItem>
-                                <SelectItem value="currency">Moeda (R$)</SelectItem>
-                                <SelectItem value="percentage">Porcentagem (%)</SelectItem>
-                                <SelectItem value="days">Dias</SelectItem>
+                                {objectives.map(obj => (
+                                    <SelectItem key={obj.id} value={obj.id}>
+                                        <div className="flex flex-col">
+                                            <span>{obj.name}</span>
+                                            <span className="text-xs text-muted-foreground">{obj.perspectiveName}</span>
+                                        </div>
+                                    </SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Nome do Indicador *</Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Receita Mensal Recorrente" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                             <Label htmlFor="unit">Unidade *</Label>
+                             <Select value={unit} onValueChange={(value: KPI['unit']) => setUnit(value)}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Selecione a unidade" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="number">Número</SelectItem>
+                                    <SelectItem value="currency">Moeda (R$)</SelectItem>
+                                    <SelectItem value="percentage">Porcentagem (%)</SelectItem>
+                                    <SelectItem value="days">Dias</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                             <Label htmlFor="frequency">Frequência</Label>
+                             <Select value={frequency} onValueChange={setFrequency}>
+                                <SelectTrigger id="frequency">
+                                    <SelectValue placeholder="Selecione a frequência" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Diária">Diária</SelectItem>
+                                    <SelectItem value="Semanal">Semanal</SelectItem>
+                                    <SelectItem value="Mensal">Mensal</SelectItem>
+                                    <SelectItem value="Trimestral">Trimestral</SelectItem>
+                                    <SelectItem value="Anual">Anual</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="target">Meta *</Label>
+                            <Input id="target" type="number" placeholder="Valor da meta" value={target} onChange={(e) => setTarget(Number(e.target.value))} />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="current">Valor Atual</Label>
+                            <Input id="current" type="number" placeholder="Valor atual (opcional)" value={current} onChange={(e) => setCurrent(Number(e.target.value))} />
+                        </div>
                     </div>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button variant="outline">Cancelar</Button>
                     </DialogClose>
-                    <Button onClick={handleSubmit}>Salvar</Button>
+                    <Button onClick={handleSubmit}>Criar Indicador</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -114,12 +154,29 @@ function AddKpiForm({ onAddKpi }: { onAddKpi: (kpi: KPI) => void }) {
 
 export default function IndicadoresPage() {
     const [organizationData, setOrganizationData] = useState(getOrganizationData());
-    const [allKpis, setAllKpis] = useState(organizationData.perspectives.flatMap(p => p.objectives).flatMap(o => o.kpis));
 
-    const handleAddKpi = (newKpi: KPI) => {
-        // For simplicity, this adds the KPI to the general list, but not to a specific objective.
-        // A more complete implementation would require selecting which objective to associate it with.
-        setAllKpis(prevKpis => [...prevKpis, newKpi]);
+    const allObjectives = organizationData.perspectives.flatMap(p => 
+        p.objectives.map(o => ({...o, perspectiveName: p.name}))
+    );
+    
+    const allKpis = allObjectives.flatMap(o => o.kpis);
+
+    const handleAddKpi = (objectiveId: string, newKpi: KPI) => {
+        setOrganizationData(prevData => {
+            const newPerspectives = prevData.perspectives.map(p => {
+                const newObjectives = p.objectives.map(o => {
+                    if (o.id === objectiveId) {
+                        return {
+                            ...o,
+                            kpis: [...o.kpis, newKpi]
+                        };
+                    }
+                    return o;
+                });
+                return { ...p, objectives: newObjectives };
+            });
+            return { ...prevData, perspectives: newPerspectives };
+        });
     };
 
     const onTargetKpis = allKpis.filter(kpi => getKpiStatus(kpi) === 'onTarget').length;
@@ -133,7 +190,7 @@ export default function IndicadoresPage() {
                 <h1 className="text-3xl font-bold tracking-tight">Indicadores</h1>
                 <p className="text-muted-foreground">Monitore e gerencie seus KPIs estratégicos</p>
                 </div>
-                <AddKpiForm onAddKpi={handleAddKpi} />
+                <AddKpiForm objectives={allObjectives} onAddKpi={handleAddKpi} />
             </div>
 
             <Tabs defaultValue="overview">
@@ -156,7 +213,9 @@ export default function IndicadoresPage() {
                         ) : (
                             <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-24 text-center">
                                 <p className="text-muted-foreground">Nenhum indicador para exibir na visão geral.</p>
-                                <AddKpiForm onAddKpi={handleAddKpi} />
+                                <div className="mt-4">
+                                    <AddKpiForm objectives={allObjectives} onAddKpi={handleAddKpi} />
+                                </div>
                             </div>
                         )}
                     </div>
