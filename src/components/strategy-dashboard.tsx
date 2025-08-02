@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -166,15 +167,11 @@ function AddActionPlanForm({ objectiveId, onAddPlan }: AddActionPlanProps) {
 interface StrategyDashboardProps {
   data: OrganizationData;
   perspectiveIcons: Record<PerspectiveName, React.ReactNode>;
-  showTabs?: boolean;
 }
 
-export default function StrategyDashboard({ data: initialData, perspectiveIcons, showTabs = true }: StrategyDashboardProps) {
-  const [mainView, setMainView] = useState('bsc');
+export default function StrategyDashboard({ data: initialData, perspectiveIcons }: StrategyDashboardProps) {
   const [organizationData, setOrganizationData] = useState(initialData);
 
-  const showDepartmentView = organizationData.perspectives.some(p => p.objectives.some(o => o.actionPlans.length > 0));
-  
   const handleAddPlan = (objectiveId: string, newPlan: ActionPlan) => {
     setOrganizationData(prevData => {
         const newData = { ...prevData };
@@ -195,27 +192,8 @@ export default function StrategyDashboard({ data: initialData, perspectiveIcons,
   };
 
 
-  if (!showTabs) {
-    return <BscView perspectives={organizationData.perspectives} perspectiveIcons={perspectiveIcons} onAddPlan={handleAddPlan} />;
-  }
-
   return (
-    <Tabs value={mainView} onValueChange={setMainView} className="w-full">
-        {showDepartmentView && (
-            <TabsList className="grid w-full grid-cols-2 md:w-96 mb-4">
-                <TabsTrigger value="bsc">Visão BSC</TabsTrigger>
-                <TabsTrigger value="departments">Visão por Departamento</TabsTrigger>
-            </TabsList>
-        )}
-      <TabsContent value="bsc" className="mt-0">
-        <BscView perspectives={organizationData.perspectives} perspectiveIcons={perspectiveIcons} onAddPlan={handleAddPlan} />
-      </TabsContent>
-       {showDepartmentView && (
-        <TabsContent value="departments" className="mt-0">
-            <DepartmentView />
-        </TabsContent>
-       )}
-    </Tabs>
+    <BscView perspectives={organizationData.perspectives} perspectiveIcons={perspectiveIcons} onAddPlan={handleAddPlan} />
   );
 }
 
@@ -227,8 +205,8 @@ interface BscViewProps {
 
 function BscView({ perspectives, perspectiveIcons, onAddPlan }: BscViewProps) {
   return (
-    <Tabs defaultValue={perspectives[0]?.name || 'Financeira'} className="w-full lg:grid lg:grid-cols-[200px_1fr] lg:gap-6" orientation="vertical">
-      <TabsList className="w-full grid grid-cols-2 md:grid-cols-4 lg:flex lg:flex-col lg:h-auto mb-4 lg:mb-0">
+    <Tabs defaultValue={perspectives[0]?.name || 'Financeira'} className="w-full" orientation="vertical">
+      <TabsList className="w-full grid grid-cols-2 md:grid-cols-4 lg:flex lg:flex-col lg:h-auto mb-4 lg:mb-0 lg:w-[200px] lg:mr-6 shrink-0">
         {perspectives.map((p) => (
           <TabsTrigger key={p.name} value={p.name} className="flex gap-2 items-center justify-start lg:justify-start">
             {perspectiveIcons[p.name]}
@@ -237,7 +215,7 @@ function BscView({ perspectives, perspectiveIcons, onAddPlan }: BscViewProps) {
         ))}
       </TabsList>
 
-      <div className="lg:col-span-1">
+      <div className="w-full">
         {perspectives.map((p) => (
             <TabsContent key={p.name} value={p.name} className="mt-0">
             <Accordion type="single" collapsible className="w-full" defaultValue={p.objectives[0]?.id}>
@@ -276,4 +254,3 @@ function BscView({ perspectives, perspectiveIcons, onAddPlan }: BscViewProps) {
     </Tabs>
   );
 }
-
