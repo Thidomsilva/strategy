@@ -11,28 +11,47 @@ import { StrategyLogo } from '@/components/logo';
 import { seedDatabase } from '@/lib/firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSeeding, setIsSeeding] = useState(false);
+  const [seedingError, setSeedingError] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
 
   const handleSeed = async () => {
     setIsSeeding(true);
+    setSeedingError(null);
     try {
       await seedDatabase();
       toast({
         title: 'Sucesso!',
-        description: 'O banco de dados foi populado com os dados iniciais.',
+        description: 'O banco de dados foi populado com os dados iniciais. Você já pode entrar.',
         variant: 'default',
       });
     } catch (error: any) {
       console.error("Erro ao popular o banco de dados:", error);
+      
+      let errorMessage = 'Ocorreu um erro desconhecido. Verifique o console para mais detalhes.';
+      if (typeof error.message === 'string') {
+        if (error.message.includes('firestore/permission-denied') || error.message.includes('firestore/failed-precondition')) {
+            errorMessage = "O banco de dados Firestore não foi criado ou as regras de segurança estão bloqueando a operação. Por favor, vá ao Console do Firebase, clique em 'Firestore Database' e depois em 'Criar banco de dados' no modo de produção. Após isso, tente popular novamente.";
+        } else if (error.message.includes('already been seeded')) {
+            errorMessage = 'O banco de dados já foi populado anteriormente. Não é necessário fazer isso de novo.';
+        } else {
+            errorMessage = error.message;
+        }
+      }
+      
+      setSeedingError(errorMessage);
+      
       toast({
-        title: 'Erro',
-        description: error.message || 'Ocorreu um erro ao popular o banco de dados. Verifique o console.',
+        title: 'Erro ao Popular o Banco',
+        description: errorMessage,
         variant: 'destructive',
+        duration: 9000,
       });
     } finally {
         setIsSeeding(false);
@@ -91,12 +110,21 @@ export default function LoginPage() {
 
             <Button className="w-full" size="lg" onClick={handleLogin}>Entrar</Button>
             
-             <div className="text-center text-xs text-muted-foreground pt-4">
-                <p>É a primeira vez aqui? Popule o banco de dados antes de entrar.</p>
-                <Button variant="link" onClick={handleSeed} className="text-xs" disabled={isSeeding}>
+             <div className="text-center text-xs text-muted-foreground pt-4 space-y-2">
+                <p>É a sua primeira vez? Popule o banco de dados antes de entrar.</p>
+                <Button variant="link" onClick={handleSeed} className="text-xs h-auto" disabled={isSeeding}>
                     {isSeeding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     {isSeeding ? 'Populando...' : 'Popular Banco de Dados'}
                 </Button>
+                 {seedingError && (
+                    <Alert variant="destructive" className="text-left">
+                        <Terminal className="h-4 w-4" />
+                        <AlertTitle>Ação Necessária</AlertTitle>
+                        <AlertDescription>
+                            {seedingError}
+                        </AlertDescription>
+                    </Alert>
+                )}
             </div>
           </CardContent>
         </Card>
