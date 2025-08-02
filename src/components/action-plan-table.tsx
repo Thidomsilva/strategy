@@ -9,11 +9,11 @@ interface ActionPlanTableProps {
 
 export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
   const statusColors: Record<ActionPlanStatus, string> = {
-    'Concluído': 'bg-success/20 text-success-foreground hover:bg-success/30 border-success/30',
-    'Em Progresso': 'bg-primary/20 text-primary-foreground hover:bg-primary/30 border-primary/30',
-    'Em Espera': 'bg-warning/20 text-warning-foreground hover:bg-warning/30 border-warning/30',
-    'Não Iniciado': 'bg-muted/80 text-muted-foreground hover:bg-muted border-muted-foreground/30',
-    'Planejado': 'bg-blue-500/20 text-blue-500 hover:bg-blue-500/30 border-blue-500/30',
+    'Concluído': 'bg-success/20 text-success hover:bg-success/30 border-success/30',
+    'Em Progresso': 'bg-blue-500/20 text-blue-600 hover:bg-blue-500/30 border-blue-500/30',
+    'Em Espera': 'bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/30 border-yellow-500/30',
+    'Não Iniciado': 'bg-gray-500/20 text-gray-600 hover:bg-gray-500/30 border-gray-500/30',
+    'Planejado': 'bg-purple-500/20 text-purple-600 hover:bg-purple-500/30 border-purple-500/30',
   };
 
   const priorityColors: Record<ActionPlanPriority, string> = {
@@ -47,7 +47,7 @@ export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
               <TableCell>{plan.department}</TableCell>
               <TableCell>{plan.responsible}</TableCell>
               <TableCell>
-                <Badge variant="outline" className={cn("capitalize border", statusColors[plan.status])}>{plan.status}</Badge>
+                <Badge variant="outline" className={cn("capitalize border font-semibold", statusColors[plan.status])}>{plan.status}</Badge>
               </TableCell>
               <TableCell className={cn("font-semibold", priorityColors[plan.priority])}>
                 {plan.priority}
