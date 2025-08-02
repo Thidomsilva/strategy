@@ -7,9 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getOrganizationData, getSwotData } from "@/lib/data";
 import type { Perspective, PerspectiveName, Objective as ObjectiveType, SwotItem, TeamMember } from '@/lib/types';
-import { DollarSign, Users, Workflow, BrainCircuit, Plus, CalendarIcon } from 'lucide-react';
+import { DollarSign, Users, Workflow, BrainCircuit, Plus, CalendarIcon, Edit, Trash2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -212,7 +212,39 @@ const FundamentosView = () => (
     </Card>
 )
 
-const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, placeholder }: { title: string, items: SwotItem[], colorClass: string, category: keyof ReturnType<typeof getSwotData>, onAddItem: (category: keyof ReturnType<typeof getSwotData>, item: SwotItem) => void, placeholder: string }) => {
+const EditSwotItemForm = ({ item, onUpdate, trigger }: { item: SwotItem, onUpdate: (item: SwotItem) => void, trigger: React.ReactNode }) => {
+    const [open, setOpen] = useState(false);
+    const [title, setTitle] = useState(item.title);
+
+    const handleSubmit = () => {
+        onUpdate({ ...item, title });
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>{trigger}</DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Editar Item SWOT</DialogTitle>
+                    <DialogDescription>Atualize o título do item.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="swot-title">Título</Label>
+                        <Input id="swot-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose>
+                    <Button onClick={handleSubmit}>Salvar Alterações</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+};
+
+const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, onUpdateItem, onDeleteItem, placeholder }: { title: string, items: SwotItem[], colorClass: string, category: keyof ReturnType<typeof getSwotData>, onAddItem: (category: keyof ReturnType<typeof getSwotData>, item: SwotItem) => void, onUpdateItem: (category: keyof ReturnType<typeof getSwotData>, item: SwotItem) => void, onDeleteItem: (category: keyof ReturnType<typeof getSwotData>, itemId: string) => void, placeholder: string }) => {
     const [newItemTitle, setNewItemTitle] = useState("");
 
     const handleSubmit = () => {
@@ -220,7 +252,7 @@ const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, place
             onAddItem(category, {
                 id: `${category}-${Date.now()}`,
                 title: newItemTitle,
-                description: "", // Description is not part of the new design
+                description: "", 
             });
             setNewItemTitle("");
         }
@@ -233,8 +265,22 @@ const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, place
                 <CardContent className="p-4 space-y-4">
                     <ul className="space-y-2">
                         {items.map(item => (
-                            <li key={item.id} className="text-sm p-2 border rounded-md bg-muted/40">
-                                {item.title}
+                            <li key={item.id} className="flex items-center justify-between text-sm p-2 border rounded-md bg-muted/40">
+                                <span>{item.title}</span>
+                                <div className="flex items-center gap-2">
+                                     <EditSwotItemForm
+                                        item={item}
+                                        onUpdate={(updatedItem) => onUpdateItem(category, updatedItem)}
+                                        trigger={
+                                            <Button variant="ghost" size="icon" className="h-6 w-6">
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                        }
+                                    />
+                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => onDeleteItem(category, item.id)}>
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </div>
                             </li>
                         ))}
                     </ul>
@@ -262,6 +308,20 @@ const SwotView = () => {
     }));
   }
 
+  const handleUpdateItem = (category: keyof typeof swot, updatedItem: SwotItem) => {
+    setSwot(prevSwot => ({
+        ...prevSwot,
+        [category]: prevSwot[category].map(item => item.id === updatedItem.id ? updatedItem : item)
+    }));
+  };
+
+  const handleDeleteItem = (category: keyof typeof swot, itemId: string) => {
+    setSwot(prevSwot => ({
+        ...prevSwot,
+        [category]: prevSwot[category].filter(item => item.id !== itemId)
+    }));
+  };
+
   return (
     <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -271,6 +331,8 @@ const SwotView = () => {
                 colorClass="text-success"
                 category="strengths"
                 onAddItem={handleAddItem}
+                onUpdateItem={handleUpdateItem}
+                onDeleteItem={handleDeleteItem}
                 placeholder="Adicione uma força..."
             />
             <SwotCategoryCard 
@@ -279,6 +341,8 @@ const SwotView = () => {
                 colorClass="text-destructive"
                 category="weaknesses"
                 onAddItem={handleAddItem}
+                onUpdateItem={handleUpdateItem}
+                onDeleteItem={handleDeleteItem}
                 placeholder="Adicione uma fraqueza..."
             />
             <SwotCategoryCard 
@@ -287,6 +351,8 @@ const SwotView = () => {
                 colorClass="text-blue-600"
                 category="opportunities"
                 onAddItem={handleAddItem}
+                onUpdateItem={handleUpdateItem}
+                onDeleteItem={handleDeleteItem}
                 placeholder="Adicione uma oportunidade..."
             />
             <SwotCategoryCard 
@@ -295,6 +361,8 @@ const SwotView = () => {
                 colorClass="text-warning"
                 category="threats"
                 onAddItem={handleAddItem}
+                onUpdateItem={handleUpdateItem}
+                onDeleteItem={handleDeleteItem}
                 placeholder="Adicione uma ameaça..."
             />
         </div>
