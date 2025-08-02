@@ -4,7 +4,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { KPI, Objective, OrganizationData, Perspective } from '@/lib/types';
-import SuggestionsModal from './suggestions-modal';
 
 interface KpiCardProps {
   kpi: KPI;
@@ -47,14 +46,6 @@ export default function KpiCard({ kpi, objective, perspective, organizationData 
         <div className={cn("font-bold text-lg", getPerformanceColor().replace('bg-','text-'))}>
           {performance.toFixed(0)}%
         </div>
-        {isLagging && (
-          <SuggestionsModal 
-            kpi={kpi}
-            objective={objective}
-            perspective={perspective}
-            organizationData={organizationData}
-          />
-        )}
       </CardFooter>
     </Card>
   );
