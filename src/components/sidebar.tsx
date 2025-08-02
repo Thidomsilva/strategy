@@ -23,13 +23,6 @@ export default function Sidebar() {
               Dashboard
             </Link>
             <Link
-              href="/swot"
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-            >
-              <ListChecks className="h-4 w-4" />
-              Análise SWOT
-            </Link>
-            <Link
               href="/mapa-estrategico"
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
             >
@@ -41,7 +34,7 @@ export default function Sidebar() {
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
             >
               <Target className="h-4 w-4" />
-              Objetivos e KPIs
+              Estratégia
             </Link>
              <Link
               href="/planos-de-acao"

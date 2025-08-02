@@ -44,13 +44,6 @@ export default function Header() {
               Dashboard
             </Link>
             <Link
-              href="/swot"
-              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
-            >
-              <ListChecks className="h-5 w-5" />
-              Análise SWOT
-            </Link>
-            <Link
               href="/mapa-estrategico"
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
             >
@@ -62,7 +55,7 @@ export default function Header() {
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
             >
               <Target className="h-5 w-5" />
-              Objetivos e KPIs
+              Estratégia
             </Link>
             <Link
               href="/planos-de-acao"
