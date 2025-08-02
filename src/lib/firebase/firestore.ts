@@ -1,5 +1,5 @@
 
-import { collection, getDocs, doc, getDoc, writeBatch, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, writeBatch, addDoc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import type { OrganizationData, Perspective, Objective, KPI, ActionPlan, SWOT, TeamMember, MonthlyGoalData } from '../types';
 
@@ -107,12 +107,11 @@ const initialData = {
 
 // Function to seed the database with initial data
 export async function seedDatabase() {
-  console.log("Checking if database needs seeding...");
-  const perspectivesCol = collection(db, 'perspectives');
-  const perspectivesSnapshot = await getDocs(perspectivesCol);
+  const seedingControlDocRef = doc(db, 'internal', 'seeding');
+  const seedingControlDoc = await getDoc(seedingControlDocRef);
 
-  if (!perspectivesSnapshot.empty) {
-    console.log("Database already seeded.");
+  if (seedingControlDoc.exists()) {
+    console.log("Database already seeded. Skipping.");
     return;
   }
   
@@ -164,22 +163,24 @@ export async function seedDatabase() {
     });
   });
 
+  // Set the seeding control document
+  batch.set(seedingControlDocRef, { seeded: true, seededAt: new Date().toISOString() });
+
   await batch.commit();
   console.log("Database seeded successfully!");
 }
 
 
 export async function getOrganizationData(): Promise<Omit<OrganizationData, 'perspectives' | 'teamMembers'>> {
+  await seedDatabase();
   const docRef = doc(db, 'organization', 'details');
   const docSnap = await getDoc(docRef);
 
   if (docSnap.exists()) {
     return docSnap.data() as OrganizationData;
   } else {
-    // If no data, seed it first
-    await seedDatabase();
-    const newSnap = await getDoc(docRef);
-    return newSnap.data() as OrganizationData;
+    // This case should ideally not be reached if seeding is successful
+    throw new Error("Organization details not found!");
   }
 }
 
