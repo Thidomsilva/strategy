@@ -140,7 +140,7 @@ function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger
                                         )}
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {deadline ? format(deadline, "PPP", { timeZone: 'UTC' }) : <span>dd/mm/aaaa</span>}
+                                        {deadline ? format(deadline, "PPP") : <span>dd/mm/aaaa</span>}
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">

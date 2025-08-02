@@ -7,6 +7,78 @@ const initialData = {
   mission: 'Capacitar empresas com soluções tecnológicas inovadoras que impulsionam o crescimento e a eficiência.',
   vision: 'Ser o parceiro global líder em transformação digital, reconhecido por nosso compromisso com o sucesso do cliente e soluções de ponta.',
   values: ['Inovação', 'Foco no Cliente', 'Integridade', 'Colaboração'],
+  perspectives: [
+    {
+      name: 'Financeira',
+      objectives: [
+        {
+          name: 'Aumentar a Receita Anual em 20%',
+          description: 'Expandir a base de clientes e aumentar o ticket médio.',
+          responsible: 'João Santos',
+          priority: 'Alta',
+          deadline: new Date(new Date().getFullYear() + 1, 11, 31).toISOString(),
+          kpis: [
+            { id: 'kpi-fin-1', name: 'Receita Bruta Mensal', target: 150000, current: 125000, unit: 'currency' },
+            { id: 'kpi-fin-2', name: 'Lucro Líquido', target: 25000, current: 18000, unit: 'currency' },
+          ],
+          actionPlans: [
+            { id: 'ap-fin-1', name: 'Campanha de Marketing Digital', responsible: 'Maria Silva', status: 'Em Progresso', priority: 'Alta', startDate: new Date().toISOString(), deadline: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(), department: 'Marketing' },
+          ]
+        }
+      ]
+    },
+    {
+      name: 'Cliente',
+      objectives: [
+        {
+          name: 'Aumentar a Satisfação do Cliente (NPS) para 80',
+          description: 'Melhorar o suporte e a experiência do usuário.',
+          responsible: 'Ana Oliveira',
+          priority: 'Alta',
+          deadline: new Date(new Date().getFullYear() + 1, 11, 31).toISOString(),
+          kpis: [
+            { id: 'kpi-cust-1', name: 'Novos Clientes por Mês', target: 25, current: 18, unit: 'number' },
+            { id: 'kpi-cust-2', name: 'NPS (Net Promoter Score)', target: 80, current: 72, unit: 'number' },
+          ],
+          actionPlans: [
+             { id: 'ap-cust-1', name: 'Implementar Chatbot de Suporte', responsible: 'Carlos Pereira', status: 'Planejado', priority: 'Média', startDate: new Date().toISOString(), deadline: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(), department: 'TI' },
+          ]
+        }
+      ]
+    },
+    {
+      name: 'Processos Internos',
+      objectives: [
+        {
+          name: 'Reduzir o Tempo de Entrega do Projeto em 15%',
+          description: 'Otimizar o fluxo de trabalho e automação.',
+          responsible: 'Carlos Pereira',
+          priority: 'Média',
+          deadline: new Date(new Date().getFullYear() + 1, 11, 31).toISOString(),
+          kpis: [
+             { id: 'kpi-proc-1', name: 'Tempo Médio de Ciclo do Projeto', target: 45, current: 53, unit: 'days' },
+          ],
+          actionPlans: []
+        }
+      ]
+    },
+    {
+      name: 'Aprendizado e Crescimento',
+      objectives: [
+        {
+          name: 'Aumentar a Capacitação da Equipe em Novas Tecnologias',
+          description: 'Oferecer treinamentos e certificações.',
+          responsible: 'Ana Oliveira',
+          priority: 'Média',
+          deadline: new Date(new Date().getFullYear() + 1, 11, 31).toISOString(),
+          kpis: [
+            { id: 'kpi-learn-1', name: '% de Colaboradores Certificados', target: 80, current: 65, unit: 'percentage' },
+          ],
+          actionPlans: []
+        }
+      ]
+    }
+  ],
   teamMembers: [
     { name: 'Ana Oliveira', role: 'CEO', avatar: '/avatars/01.png', initial: 'AO' },
     { name: 'Carlos Pereira', role: 'CTO', avatar: '/avatars/02.png', initial: 'CP' },
@@ -35,17 +107,20 @@ const initialData = {
 
 // Function to seed the database with initial data
 export async function seedDatabase() {
-  const batch = writeBatch(db);
-  const organizationDocRef = doc(db, 'organization', 'details');
+  console.log("Checking if database needs seeding...");
+  const perspectivesCol = collection(db, 'perspectives');
+  const perspectivesSnapshot = await getDocs(perspectivesCol);
 
-  // Check if data already exists
-  const docSnap = await getDoc(organizationDocRef);
-  if (docSnap.exists()) {
+  if (!perspectivesSnapshot.empty) {
     console.log("Database already seeded.");
     return;
   }
+  
+  console.log("Seeding database...");
+  const batch = writeBatch(db);
 
   // Seed organization details
+  const organizationDocRef = doc(db, 'organization', 'details');
   batch.set(organizationDocRef, {
     mission: initialData.mission,
     vision: initialData.vision,
@@ -65,6 +140,29 @@ export async function seedDatabase() {
         batch.set(swotDocRef, { ...item, category });
       })
   })
+
+  // Seed Perspectives and subcollections
+  initialData.perspectives.forEach(p => {
+    const perspectiveDocRef = doc(collection(db, 'perspectives'));
+    const { objectives, ...perspectiveData } = p;
+    batch.set(perspectiveDocRef, perspectiveData);
+
+    objectives.forEach(o => {
+        const objectiveDocRef = doc(collection(db, `perspectives/${perspectiveDocRef.id}/objectives`));
+        const { kpis, actionPlans, ...objectiveData } = o;
+        batch.set(objectiveDocRef, objectiveData);
+
+        kpis.forEach(kpi => {
+            const kpiDocRef = doc(collection(db, `perspectives/${perspectiveDocRef.id}/objectives/${objectiveDocRef.id}/kpis`));
+            batch.set(kpiDocRef, kpi);
+        });
+
+        actionPlans.forEach(ap => {
+            const apDocRef = doc(collection(db, `perspectives/${perspectiveDocRef.id}/objectives/${objectiveDocRef.id}/actionPlans`));
+            batch.set(apDocRef, ap);
+        });
+    });
+  });
 
   await batch.commit();
   console.log("Database seeded successfully!");
@@ -86,6 +184,7 @@ export async function getOrganizationData(): Promise<Omit<OrganizationData, 'per
 }
 
 export async function getPerspectives(): Promise<Perspective[]> {
+    await seedDatabase(); // Ensure DB is seeded before fetching
     const perspectivesCol = collection(db, 'perspectives');
     const perspectivesSnapshot = await getDocs(perspectivesCol);
     const perspectivesList = perspectivesSnapshot.docs.map(d => ({ id: d.id, ...d.data() } as Perspective));
@@ -109,30 +208,17 @@ export async function getPerspectives(): Promise<Perspective[]> {
 }
 
 export async function getTeamMembers(): Promise<TeamMember[]> {
+  await seedDatabase(); // Ensure DB is seeded before fetching
   const teamCol = collection(db, 'teamMembers');
   const teamSnapshot = await getDocs(teamCol);
-  if(teamSnapshot.empty) {
-      await seedDatabase();
-      const newSnapshot = await getDocs(teamCol);
-      return newSnapshot.docs.map(d => ({ id: d.id, ...d.data()} as TeamMember));
-  }
   return teamSnapshot.docs.map(d => ({ id: d.id, ...d.data()} as TeamMember));
 }
 
 export async function getSwotData(): Promise<SWOT> {
+  await seedDatabase(); // Ensure DB is seeded before fetching
   const swotCol = collection(db, 'swot');
   const swotSnapshot = await getDocs(swotCol);
   
-  if (swotSnapshot.empty) {
-    await seedDatabase();
-    const newSnapshot = await getDocs(swotCol);
-     return newSnapshot.docs.reduce((acc, doc) => {
-        const data = doc.data();
-        acc[data.category as keyof SWOT].push({ id: doc.id, ...data } as any);
-        return acc;
-    }, { strengths: [], weaknesses: [], opportunities: [], threats: [] } as SWOT);
-  }
-
   return swotSnapshot.docs.reduce((acc, doc) => {
       const data = doc.data();
       if(data.category) {
@@ -173,6 +259,8 @@ export async function deleteSwotItem(itemId: string): Promise<void> {
 
 
 export function getMonthlyGoals(): Record<string, MonthlyGoalData[]> {
+    // This is mock data. In a real application, you would fetch this from Firestore.
+    // For example, from a "monthlyGoals" collection related to each KPI.
     return {
     'kpi-fin-1': [
         { month: 'Jan', planned: 120000, achieved: 125000 },
