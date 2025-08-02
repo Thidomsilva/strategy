@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, BarChart, Target, AlertTriangle, ArrowDown } from "lucide-react";
 import { getOrganizationData } from '@/lib/data';
 import type { KPI } from '@/lib/types';
+import KpiCard from '@/components/kpi-card';
 
 const KpiStatCard = ({ title, value, icon, colorClass }: { title: string; value: number; icon: React.ReactNode, colorClass?: string }) => (
   <Card className="shadow-sm">
@@ -61,11 +62,20 @@ export default function IndicadoresPage() {
                         <KpiStatCard title="Atenção" value={attentionKpis} icon={<AlertTriangle className="h-4 w-4" />} colorClass="text-warning" />
                         <KpiStatCard title="Críticos" value={criticalKpis} icon={<ArrowDown className="h-4 w-4" />} colorClass="text-destructive" />
                     </div>
-                     <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-24 text-center mt-6">
-                        <p className="text-muted-foreground">Nenhum indicador para exibir na visão geral.</p>
-                        <Button className="mt-4" variant="outline">
-                            Ver todos os indicadores
-                        </Button>
+                     <div className="mt-6">
+                        {allKpis.length > 0 ? (
+                             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                                {allKpis.map(kpi => <KpiCard key={kpi.id} kpi={kpi} />)}
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-24 text-center">
+                                <p className="text-muted-foreground">Nenhum indicador para exibir na visão geral.</p>
+                                <Button className="mt-4">
+                                    <Plus className="mr-2 h-4 w-4" />
+                                    Novo Indicador
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </TabsContent>
                 <TabsContent value="monthly" className="mt-4">
