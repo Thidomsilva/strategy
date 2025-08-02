@@ -14,10 +14,10 @@ export default function Home() {
   const data = getOrganizationData();
 
   const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
-    Financial: <Target className="h-5 w-5 text-muted-foreground" />,
-    Customer: <Users className="h-5 w-5 text-muted-foreground" />,
-    'Internal Processes': <Workflow className="h-5 w-5 text-muted-foreground" />,
-    'Learning & Growth': <BrainCircuit className="h-5 w-5 text-muted-foreground" />,
+    Financeira: <Target className="h-5 w-5 text-muted-foreground" />,
+    Cliente: <Users className="h-5 w-5 text-muted-foreground" />,
+    'Processos Internos': <Workflow className="h-5 w-5 text-muted-foreground" />,
+    'Aprendizado e Crescimento': <BrainCircuit className="h-5 w-5 text-muted-foreground" />,
   };
 
   return (
@@ -26,7 +26,7 @@ export default function Home() {
         <div className="flex items-center gap-2">
           <Icons.logo className="h-8 w-8 text-primary" />
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Strategy<span className="font-light">BSC</span>
+            Estratégia<span className="font-light">BSC</span>
           </h1>
         </div>
       </header>
@@ -34,7 +34,7 @@ export default function Home() {
         <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <Card className="shadow-sm hover:shadow-md transition-shadow">
             <CardHeader>
-              <CardTitle>Mission</CardTitle>
+              <CardTitle>Missão</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">{data.mission}</p>
@@ -42,7 +42,7 @@ export default function Home() {
           </Card>
           <Card className="shadow-sm hover:shadow-md transition-shadow">
             <CardHeader>
-              <CardTitle>Vision</CardTitle>
+              <CardTitle>Visão</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">{data.vision}</p>
@@ -50,7 +50,7 @@ export default function Home() {
           </Card>
           <Card className="shadow-sm hover:shadow-md transition-shadow">
             <CardHeader>
-              <CardTitle>Core Values</CardTitle>
+              <CardTitle>Valores Fundamentais</CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-1">

@@ -3,6 +3,8 @@ import { getAllActionPlans } from "@/lib/data";
 import type { Department, ActionPlan } from "@/lib/types";
 import ActionPlanTable from "./action-plan-table";
 import { Building2 } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 
 export default function DepartmentView() {
   const allActionPlans = getAllActionPlans();
@@ -20,9 +22,9 @@ export default function DepartmentView() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Action Plans by Department</CardTitle>
+        <CardTitle>Planos de Ação por Departamento</CardTitle>
         <CardDescription>
-          Overview of all action plans, grouped by their responsible department.
+          Visão geral de todos os planos de ação, agrupados por seu departamento responsável.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -45,5 +47,3 @@ export default function DepartmentView() {
     </Card>
   );
 }
-
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

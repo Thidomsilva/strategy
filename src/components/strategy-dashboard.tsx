@@ -19,8 +19,8 @@ export default function StrategyDashboard({ data, perspectiveIcons }: StrategyDa
   return (
     <Tabs value={mainView} onValueChange={setMainView} className="w-full">
       <TabsList className="grid w-full grid-cols-2 md:w-96">
-        <TabsTrigger value="bsc">BSC View</TabsTrigger>
-        <TabsTrigger value="departments">Department View</TabsTrigger>
+        <TabsTrigger value="bsc">Visão BSC</TabsTrigger>
+        <TabsTrigger value="departments">Visão por Departamento</TabsTrigger>
       </TabsList>
       <TabsContent value="bsc" className="mt-4">
         <BscView perspectives={data.perspectives} perspectiveIcons={perspectiveIcons} organizationData={data} />
@@ -40,7 +40,7 @@ interface BscViewProps {
 
 function BscView({ perspectives, perspectiveIcons, organizationData }: BscViewProps) {
   return (
-    <Tabs defaultValue={perspectives[0]?.name || 'Financial'} className="w-full" orientation="vertical">
+    <Tabs defaultValue={perspectives[0]?.name || 'Financeira'} className="w-full" orientation="vertical">
       <TabsList className="w-full md:w-auto grid grid-cols-2 md:grid-cols-4 lg:inline-flex mb-4">
         {perspectives.map((p) => (
           <TabsTrigger key={p.name} value={p.name} className="flex gap-2 items-center justify-start md:justify-center">
@@ -60,7 +60,7 @@ function BscView({ perspectives, perspectiveIcons, organizationData }: BscViewPr
                 </AccordionTrigger>
                 <AccordionContent className="space-y-6 pt-2">
                   <div>
-                    <h3 className="text-md font-medium mb-2 text-muted-foreground">Key Performance Indicators</h3>
+                    <h3 className="text-md font-medium mb-2 text-muted-foreground">Indicadores Chave de Desempenho</h3>
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                       {objective.kpis.map((kpi) => (
                         <KpiCard key={kpi.id} kpi={kpi} objective={objective} perspective={p} organizationData={organizationData} />
@@ -68,7 +68,7 @@ function BscView({ perspectives, perspectiveIcons, organizationData }: BscViewPr
                     </div>
                   </div>
                   <div>
-                    <h3 className="text-md font-medium mb-2 text-muted-foreground">Action Plans</h3>
+                    <h3 className="text-md font-medium mb-2 text-muted-foreground">Planos de Ação</h3>
                     <ActionPlanTable actionPlans={objective.actionPlans} />
                   </div>
                 </AccordionContent>

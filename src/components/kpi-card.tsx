@@ -26,6 +26,7 @@ export default function KpiCard({ kpi, objective, perspective, organizationData 
     switch(unit) {
       case 'percentage': return `${value}%`;
       case 'currency': return `$${value.toLocaleString()}`;
+      case 'days': return `${value} dias`;
       default: return value.toLocaleString();
     }
   }
@@ -38,7 +39,7 @@ export default function KpiCard({ kpi, objective, perspective, organizationData 
       </CardHeader>
       <CardContent className="flex-grow">
         <div className="text-xs text-muted-foreground">
-          Target: {formattedValue(kpi.target, kpi.unit)}
+          Meta: {formattedValue(kpi.target, kpi.unit)}
         </div>
         <Progress value={performance} className="mt-2 h-3" indicatorClassName={getPerformanceColor()} />
       </CardContent>

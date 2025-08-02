@@ -1,6 +1,6 @@
-export type ActionPlanStatus = 'Not Started' | 'In Progress' | 'Completed' | 'On Hold';
-export type ActionPlanPriority = 'High' | 'Medium' | 'Low';
-export type Department = 'HR' | 'Finance' | 'Marketing' | 'Operations' | 'IT';
+export type ActionPlanStatus = 'Não Iniciado' | 'Em Progresso' | 'Concluído' | 'Em Espera';
+export type ActionPlanPriority = 'Alta' | 'Média' | 'Baixa';
+export type Department = 'RH' | 'Financeiro' | 'Marketing' | 'Operações' | 'TI';
 
 export interface ActionPlan {
   id: string;
@@ -27,7 +27,7 @@ export interface Objective {
   actionPlans: ActionPlan[];
 }
 
-export type PerspectiveName = 'Financial' | 'Customer' | 'Internal Processes' | 'Learning & Growth';
+export type PerspectiveName = 'Financeira' | 'Cliente' | 'Processos Internos' | 'Aprendizado e Crescimento';
 
 export interface Perspective {
   name: PerspectiveName;

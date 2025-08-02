@@ -9,20 +9,20 @@ interface ActionPlanTableProps {
 
 export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
   const statusColors: Record<ActionPlanStatus, string> = {
-    'Completed': 'bg-success/20 text-success-foreground hover:bg-success/30 border-success/30',
-    'In Progress': 'bg-primary/20 text-primary-foreground hover:bg-primary/30 border-primary/30',
-    'On Hold': 'bg-warning/20 text-warning-foreground hover:bg-warning/30 border-warning/30',
-    'Not Started': 'bg-muted/80 text-muted-foreground hover:bg-muted border-muted-foreground/30',
+    'Concluído': 'bg-success/20 text-success-foreground hover:bg-success/30 border-success/30',
+    'Em Progresso': 'bg-primary/20 text-primary-foreground hover:bg-primary/30 border-primary/30',
+    'Em Espera': 'bg-warning/20 text-warning-foreground hover:bg-warning/30 border-warning/30',
+    'Não Iniciado': 'bg-muted/80 text-muted-foreground hover:bg-muted border-muted-foreground/30',
   };
 
   const priorityColors: Record<ActionPlanPriority, string> = {
-    'High': 'text-destructive',
-    'Medium': 'text-orange-500',
-    'Low': 'text-muted-foreground',
+    'Alta': 'text-destructive',
+    'Média': 'text-orange-500',
+    'Baixa': 'text-muted-foreground',
   };
   
   if (actionPlans.length === 0) {
-    return <div className="text-center text-muted-foreground p-4">No action plans for this objective.</div>
+    return <div className="text-center text-muted-foreground p-4">Nenhum plano de ação para este objetivo.</div>
   }
 
   return (
@@ -30,11 +30,11 @@ export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Action Plan</TableHead>
-            <TableHead>Responsible</TableHead>
+            <TableHead>Plano de Ação</TableHead>
+            <TableHead>Responsável</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Priority</TableHead>
-            <TableHead>Deadline</TableHead>
+            <TableHead>Prioridade</TableHead>
+            <TableHead>Prazo</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
