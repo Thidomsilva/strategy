@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { Home, Target, BarChart3, ListChecks, Map, ListTodo, Users, Settings, BookOpen } from "lucide-react";
+import { Home, Target, Gauge, ListChecks, Map, ListTodo, Users, Settings, BookOpen, BarChart3 } from "lucide-react";
 import { Icons } from "./icons";
 
 export default function Sidebar() {
@@ -36,6 +36,13 @@ export default function Sidebar() {
               <Target className="h-4 w-4" />
               Estratégia
             </Link>
+            <Link
+              href="/indicadores"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+            >
+              <Gauge className="h-4 w-4" />
+              Indicadores
+            </Link>
              <Link
               href="/planos-de-acao"
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
@@ -48,7 +55,7 @@ export default function Sidebar() {
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
             >
               <BarChart3 className="h-4 w-4" />
-              Acompanhamento de Metas
+              Metas
             </Link>
              <Link
               href="/equipe"

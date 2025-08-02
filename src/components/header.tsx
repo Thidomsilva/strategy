@@ -6,7 +6,7 @@ import {
   Home,
   Target,
   BarChart3,
-  ListChecks,
+  Gauge,
   Menu,
   Map,
   ListTodo,
@@ -56,6 +56,13 @@ export default function Header() {
             >
               <Target className="h-5 w-5" />
               Estratégia
+            </Link>
+            <Link
+              href="/indicadores"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Gauge className="h-5 w-5" />
+              Indicadores
             </Link>
             <Link
               href="/planos-de-acao"
