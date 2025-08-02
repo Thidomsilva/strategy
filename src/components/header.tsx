@@ -14,10 +14,15 @@ import {
   ListTodo,
   Users,
   Settings,
-  BookOpen
+  BookOpen,
+  User,
+  LogOut,
+  ChevronDown
 } from "lucide-react";
 import { Icons } from "./icons";
 import { usePathname } from "next/navigation";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const pageTitles: Record<string, string> = {
     '/dashboard': 'Dashboard',
@@ -123,6 +128,38 @@ export default function Header() {
       <div className="w-full flex-1">
         <h1 className="text-lg font-semibold md:text-2xl">{title}</h1>
       </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="flex items-center gap-2">
+                <Avatar className="h-8 w-8">
+                    <AvatarImage src="https://placehold.co/32x32.png" alt="Avatar" data-ai-hint="profile picture" />
+                    <AvatarFallback>UP</AvatarFallback>
+                </Avatar>
+                <div className="hidden md:flex flex-col items-start">
+                    <span className="text-sm font-medium">Usuário Padrão</span>
+                    <span className="text-xs text-muted-foreground">Admin</span>
+                </div>
+                 <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/configuracoes">
+                <User className="mr-2 h-4 w-4" />
+                <span>Perfil</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+             <Link href="/login">
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Sair</span>
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   );
 }
