@@ -1,3 +1,4 @@
+
 import { collection, getDocs, doc, getDoc, writeBatch, addDoc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import type { OrganizationData, Perspective, Objective, KPI, ActionPlan, SWOT, TeamMember, MonthlyGoalData } from '../types';
