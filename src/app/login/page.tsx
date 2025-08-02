@@ -1,0 +1,79 @@
+
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { StrategyLogo } from '@/components/logo';
+
+export default function LoginPage() {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 h-screen w-full">
+      <div className="flex items-center justify-center bg-gradient-to-br from-cyan-400 to-blue-800 p-8">
+        <Card className="w-full max-w-sm shadow-2xl">
+          <CardContent className="p-8 space-y-6">
+            <div className="flex justify-center mb-6">
+               <StrategyLogo className="h-10 text-gray-800" />
+            </div>
+            
+            <div className="text-center">
+                <p className="text-muted-foreground">Acesse sua conta para continuar</p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">E-mail</Label>
+                <div className="relative">
+                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input id="email" type="email" placeholder="seu@email.com" className="pl-10" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">Senha</Label>
+                <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                        id="password"
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="Digite sua senha"
+                        className="pl-10 pr-10"
+                    />
+                    <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    >
+                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                </div>
+              </div>
+            </div>
+
+            <Button className="w-full" size="lg">Entrar</Button>
+            
+            <div className="text-center">
+                <Button variant="link" className="text-sm font-medium">
+                    Recuperar meu acesso
+                </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="hidden md:flex flex-col items-center justify-center bg-white p-8">
+        <div className="text-center">
+            <StrategyLogo className="h-16 text-gray-800" />
+            <p className="mt-4 text-lg text-muted-foreground max-w-sm">
+                Transformando estratégias em resultados mensuráveis através da metodologia Balanced Scorecard
+            </p>
+        </div>
+      </div>
+    </div>
+  );
+}
