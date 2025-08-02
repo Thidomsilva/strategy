@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -8,7 +9,10 @@ import {
   ListChecks,
   Menu,
   Map,
-  ListTodo
+  ListTodo,
+  Users,
+  Settings,
+  BookOpen
 } from "lucide-react";
 import { Icons } from "./icons";
 
@@ -73,6 +77,27 @@ export default function Header() {
             >
               <BarChart3 className="h-5 w-5" />
               Metas
+            </Link>
+            <Link
+              href="/equipe"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Users className="h-5 w-5" />
+              Equipe
+            </Link>
+            <Link
+              href="/manual"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <BookOpen className="h-5 w-5" />
+              Manual do Sistema
+            </Link>
+            <Link
+              href="/configuracoes"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Settings className="h-5 w-5" />
+              Configurações
             </Link>
           </nav>
         </SheetContent>

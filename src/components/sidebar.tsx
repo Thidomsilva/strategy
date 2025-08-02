@@ -1,5 +1,6 @@
+
 import Link from "next/link";
-import { Home, Target, BarChart3, ListChecks, Map, ListTodo } from "lucide-react";
+import { Home, Target, BarChart3, ListChecks, Map, ListTodo, Users, Settings, BookOpen } from "lucide-react";
 import { Icons } from "./icons";
 
 export default function Sidebar() {
@@ -56,7 +57,32 @@ export default function Sidebar() {
               <BarChart3 className="h-4 w-4" />
               Acompanhamento de Metas
             </Link>
+             <Link
+              href="/equipe"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+            >
+              <Users className="h-4 w-4" />
+              Equipe
+            </Link>
           </nav>
+        </div>
+        <div className="mt-auto p-4">
+           <nav className="grid items-start px-2 text-sm font-medium lg:px-0">
+             <Link
+                href="/manual"
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+              >
+                <BookOpen className="h-4 w-4" />
+                Manual do Sistema
+              </Link>
+              <Link
+                href="/configuracoes"
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+              >
+                <Settings className="h-4 w-4" />
+                Configurações
+              </Link>
+           </nav>
         </div>
       </div>
     </div>
