@@ -1,4 +1,31 @@
-import type { OrganizationData, SWOT, MonthlyGoal } from './types';
+
+import type { OrganizationData, SWOT, MonthlyGoalData } from './types';
+
+const kpisData = {
+  finance: [
+    { id: 'kpi-fin-1', name: 'Receita Mensal Recorrente', target: 1770000, current: 958000, unit: 'currency' as const },
+  ],
+  customer: [
+     { id: 'kpi-cust-1', name: 'Novos Clientes Mensais', target: 270, current: 150, unit: 'number' as const },
+  ],
+  processes: [
+    { id: 'kpi-proc-1', name: 'Tempo Médio de Resolução de Chamados', target: 24, current: 30, unit: 'days' as const },
+  ],
+  learning: [
+     { id: 'kpi-learn-1', name: '% de Colaboradores com Certificação', target: 80, current: 65, unit: 'percentage' as const },
+  ]
+};
+
+const actionPlansData = {
+  'obj-fin-1': [
+    { id: 'ap-1', name: 'Expandir para novos mercados', responsible: 'Equipe de Vendas', status: 'Em Progresso' as const, priority: 'Alta' as const, deadline: '2024-12-31', department: 'Marketing' as const },
+  ],
+  'obj-cust-1': [
+      { id: 'ap-2', name: 'Implementação de CRM completo', responsible: 'Equipe de TI', status: 'Concluído' as const, priority: 'Alta' as const, deadline: '2024-06-30', department: 'TI' as const },
+      { id: 'ap-3', name: 'Campanha de marketing digital', responsible: 'Equipe de Marketing', status: 'Em Progresso' as const, priority: 'Média' as const, deadline: '2024-10-31', department: 'Marketing' as const },
+  ],
+};
+
 
 const organizationData: OrganizationData = {
   mission: 'Capacitar empresas com soluções tecnológicas inovadoras que impulsionam o crescimento e a eficiência.',
@@ -7,19 +34,27 @@ const organizationData: OrganizationData = {
   perspectives: [
     {
       name: 'Financeira',
-      objectives: [],
+      objectives: [
+        { id: 'obj-fin-1', name: 'Aumentar a Receita em 20%', kpis: [kpisData.finance[0]], actionPlans: actionPlansData['obj-fin-1'] || [] },
+      ],
     },
     {
       name: 'Cliente',
-      objectives: [],
+      objectives: [
+         { id: 'obj-cust-1', name: 'Melhorar a Satisfação do Cliente', kpis: [kpisData.customer[0]], actionPlans: actionPlansData['obj-cust-1'] || [] },
+      ],
     },
     {
       name: 'Processos Internos',
-      objectives: [],
+      objectives: [
+        { id: 'obj-proc-1', name: 'Automatizar processo de vendas', kpis: kpisData.processes, actionPlans: [] },
+      ],
     },
     {
       name: 'Aprendizado e Crescimento',
-      objectives: [],
+      objectives: [
+        { id: 'obj-learn-1', name: 'Capacitar a Equipe Técnica', kpis: kpisData.learning, actionPlans: [] },
+      ],
     },
   ],
 };
@@ -43,48 +78,44 @@ const swotData: SWOT = {
   ],
 };
 
-const monthlyGoalsData: MonthlyGoal[] = [
-    { month: 'Janeiro', goal: 100000, achieved: 95000, kpiId: 'kpi-fin-1' },
-    { month: 'Fevereiro', goal: 105000, achieved: 108000, kpiId: 'kpi-fin-1' },
-    { month: 'Março', goal: 110000, achieved: 112000, kpiId: 'kpi-fin-1' },
-    { month: 'Abril', goal: 115000, achieved: 110000, kpiId: 'kpi-fin-1' },
-    { month: 'Maio', goal: 120000, achieved: 125000, kpiId: 'kpi-fin-1' },
-    { month: 'Junho', goal: 125000, achieved: 130000, kpiId: 'kpi-fin-1' },
-    { month: 'Julho', goal: 85, achieved: 88, kpiId: 'kpi-cust-1' },
-    { month: 'Agosto', goal: 86, achieved: 87, kpiId: 'kpi-cust-1' },
-    { month: 'Setembro', goal: 87, achieved: 85, kpiId: 'kpi-cust-1' },
-];
+
+const monthlyGoalsData: Record<string, MonthlyGoalData[]> = {
+    'kpi-fin-1': [
+        { month: 'Jan', planned: 120000, achieved: 125000 },
+        { month: 'Fev', planned: 125000, achieved: 130000 },
+        { month: 'Mar', planned: 130000, achieved: 128000 },
+        { month: 'Abr', planned: 135000, achieved: 140000 },
+        { month: 'Mai', planned: 140000, achieved: 138000 },
+        { month: 'Jun', planned: 145000, achieved: 142000 },
+        { month: 'Jul', planned: 150000, achieved: 155000 },
+        { month: 'Ago', planned: 155000, achieved: null },
+        { month: 'Set', planned: 160000, achieved: null },
+        { month: 'Out', planned: 165000, achieved: null },
+        { month: 'Nov', planned: 170000, achieved: null },
+        { month: 'Dez', planned: 175000, achieved: null },
+    ],
+    'kpi-cust-1': [
+        { month: 'Jan', planned: 15, achieved: 18 },
+        { month: 'Fev', planned: 18, achieved: 16 },
+        { month: 'Mar', planned: 20, achieved: 22 },
+        { month: 'Abr', planned: 22, achieved: 24 },
+        { month: 'Mai', planned: 20, achieved: 19 },
+        { month: 'Jun', planned: 25, achieved: 23 },
+        { month: 'Jul', planned: 25, achieved: 28 },
+        { month: 'Ago', planned: 25, achieved: null },
+        { month: 'Set', planned: 25, achieved: null },
+        { month: 'Out', planned: 25, achieved: null },
+        { month: 'Nov', planned: 25, achieved: null },
+        { month: 'Dez', planned: 25, achieved: null },
+    ]
+};
 
 
 export function getOrganizationData(): OrganizationData {
-  const data: OrganizationData = {
-    mission: 'Capacitar empresas com soluções tecnológicas inovadoras que impulsionam o crescimento e a eficiência.',
-    vision: 'Ser o parceiro global líder em transformação digital, reconhecido por nosso compromisso com o sucesso do cliente e soluções de ponta.',
-    values: ['Inovação', 'Foco no Cliente', 'Integridade', 'Colaboração'],
-    perspectives: [
-      {
-        name: 'Financeira',
-        objectives: [],
-      },
-      {
-        name: 'Cliente',
-        objectives: [],
-      },
-      {
-        name: 'Processos Internos',
-        objectives: [],
-      },
-      {
-        name: 'Aprendizado e Crescimento',
-        objectives: [],
-      },
-    ],
-  };
-  return data;
+  return organizationData;
 }
 
 export function getAllActionPlans() {
-  // This needs to be recreated since the data structure changed
   const allObjectives = organizationData.perspectives.flatMap(p => p.objectives);
   const allActionPlans = allObjectives.flatMap(o => o.actionPlans);
   return allActionPlans;
@@ -94,6 +125,6 @@ export function getSwotData(): SWOT {
     return swotData;
 }
 
-export function getMonthlyGoals(): MonthlyGoal[] {
+export function getMonthlyGoals(): Record<string, MonthlyGoalData[]> {
     return monthlyGoalsData;
 }

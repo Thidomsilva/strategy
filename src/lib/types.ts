@@ -1,3 +1,4 @@
+
 export type ActionPlanStatus = 'Não Iniciado' | 'Em Progresso' | 'Concluído' | 'Em Espera';
 export type ActionPlanPriority = 'Alta' | 'Média' | 'Baixa';
 export type Department = 'RH' | 'Financeiro' | 'Marketing' | 'Operações' | 'TI';
@@ -54,9 +55,8 @@ export interface SWOT {
   threats: SwotItem[];
 }
 
-export interface MonthlyGoal {
+export interface MonthlyGoalData {
     month: string;
-    goal: number;
-    achieved: number;
-    kpiId: string;
+    planned: number | null;
+    achieved: number | null;
 }

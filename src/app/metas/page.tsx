@@ -1,109 +1,195 @@
 
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getMonthlyGoals, getOrganizationData } from "@/lib/data";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { useState } from "react";
-import type { KPI } from "@/lib/types";
-import { ChartContainer, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getOrganizationData, getMonthlyGoals } from "@/lib/data";
+import type { Objective, Perspective, KPI, MonthlyGoalData } from "@/lib/types";
+import { Target, TrendingUp } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
+const GoalTable = ({ kpi, goals }: { kpi: KPI, goals: MonthlyGoalData[] }) => {
+    const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    
+    const formatValue = (value: number | null, unit: KPI['unit']) => {
+        if (value === null || value === undefined) return "-";
+        switch(unit) {
+            case 'currency': return `R$${value.toLocaleString('pt-BR')}`;
+            case 'percentage': return `${value}%`;
+            case 'days': return `${value} dias`;
+            default: return `${value.toLocaleString('pt-BR')} unidades`;
+        }
+    }
+
+    const getAchievementColor = (percentage: number | null) => {
+        if (percentage === null) return "";
+        if (percentage >= 100) return "bg-success text-success-foreground";
+        if (percentage >= 80) return "bg-yellow-500 text-white";
+        return "bg-destructive text-destructive-foreground";
+    }
+
+    const calculateTotals = () => {
+        const totals = {
+            planned: 0,
+            achieved: 0,
+        };
+        goals.forEach(goal => {
+            totals.planned += goal.planned || 0;
+            totals.achieved += goal.achieved || 0;
+        });
+        const totalAchievement = totals.planned > 0 ? (totals.achieved / totals.planned) * 100 : 0;
+        return { ...totals, achievement: totalAchievement };
+    }
+
+    const totals = calculateTotals();
+
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>{kpi.name}</CardTitle>
+                </div>
+                <Badge variant="outline">{kpi.unit === 'currency' ? 'R$' : 'Unidades'}</Badge>
+            </CardHeader>
+            <CardContent>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-muted-foreground uppercase">
+                            <tr>
+                                <th className="py-3 px-4">Tipo</th>
+                                {months.map(m => <th key={m} className="py-3 px-4 text-center">{m}</th>)}
+                                <th className="py-3 px-4 text-center">Parcial</th>
+                                <th className="py-3 px-4 text-center">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr className="border-b">
+                                <td className="py-3 px-4 font-medium">Planejado</td>
+                                {months.map(m => <td key={`plan-${m}`} className="py-3 px-4 text-center">{formatValue(goals.find(g => g.month === m)?.planned ?? null, kpi.unit)}</td>)}
+                                 <td className="py-3 px-4 text-center font-bold">{formatValue(totals.achieved, kpi.unit)}</td>
+                                <td className="py-3 px-4 text-center font-bold">{formatValue(totals.planned, kpi.unit)}</td>
+                            </tr>
+                            <tr className="border-b">
+                                <td className="py-3 px-4 font-medium">Realizado</td>
+                                {months.map(m => <td key={`achieved-${m}`} className="py-3 px-4 text-center">{formatValue(goals.find(g => g.month === m)?.achieved ?? null, kpi.unit)}</td>)}
+                                <td className="py-3 px-4 text-center font-bold">{formatValue(totals.achieved, kpi.unit)}</td>
+                                <td className="py-3 px-4 text-center font-bold">{formatValue(totals.achieved, kpi.unit)}</td>
+                            </tr>
+                             <tr>
+                                <td className="py-3 px-4 font-medium">% Atingimento</td>
+                                {months.map(m => {
+                                    const goal = goals.find(g => g.month === m);
+                                    const achievement = goal && goal.planned ? (goal.achieved || 0) / goal.planned * 100 : null;
+                                    return (
+                                        <td key={`achieve-${m}`} className="py-3 px-4 text-center">
+                                            {achievement !== null && (
+                                                <Badge className={cn("text-xs", getAchievementColor(achievement))}>
+                                                    {achievement.toFixed(0)}%
+                                                </Badge>
+                                            )}
+                                        </td>
+                                    )
+                                })}
+                                <td className="py-3 px-4 text-center">
+                                     {totals.achievement !== null && (
+                                        <Badge className={cn("text-xs", getAchievementColor(totals.achievement))}>
+                                            {totals.achievement.toFixed(0)}%
+                                        </Badge>
+                                    )}
+                                </td>
+                                 <td className="py-3 px-4 text-center">
+                                     {totals.achievement !== null && (
+                                        <Badge className={cn("text-xs", getAchievementColor(totals.achievement / (kpi.target > 0 ? (totals.planned / kpi.target) : 1)))}>
+                                            {(totals.achievement / (kpi.target > 0 ? (totals.planned / kpi.target) : 1)).toFixed(0)}%
+                                        </Badge>
+                                    )}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 
 export default function GoalsPage() {
-  const monthlyGoals = getMonthlyGoals();
-  const { perspectives } = getOrganizationData();
-  const allKpis = perspectives.flatMap(p => p.objectives).flatMap(o => o.kpis);
+    const monthlyGoals = getMonthlyGoals();
+    const { perspectives } = getOrganizationData();
+    const allObjectives = perspectives.flatMap(p => p.objectives.map(o => ({...o, perspectiveName: p.name})));
+    
+    const [selectedObjective, setSelectedObjective] = useState<Objective & { perspectiveName: string } | undefined>(allObjectives[0]);
 
-  const [selectedKpi, setSelectedKpi] = useState<KPI | undefined>(allKpis[0]);
+    const handleObjectiveChange = (objectiveId: string) => {
+        setSelectedObjective(allObjectives.find(o => o.id === objectiveId));
+    };
 
-  const filteredGoals = monthlyGoals.filter(goal => goal.kpiId === selectedKpi?.id);
-  
-  const chartData = filteredGoals.map(g => ({
-    name: g.month,
-    meta: g.goal,
-    realizado: g.achieved,
-  }));
+    return (
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight">Evolução de Metas</h1>
+                <p className="text-muted-foreground">Acompanhe o progresso mensal dos seus indicadores estratégicos</p>
+            </div>
 
-  const formatCurrency = (value: number) => `R$${value.toLocaleString('pt-BR')}`;
-  const formatPercentage = (value: number) => `${value}%`;
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-3">
+                        <Target className="h-6 w-6" />
+                        Selecionar Objetivo Estratégico
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
+                        <Select onValueChange={handleObjectiveChange} defaultValue={selectedObjective?.id}>
+                            <SelectTrigger className="w-full md:w-[350px]">
+                                <SelectValue placeholder="Selecione um objetivo" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {allObjectives.map(obj => (
+                                    <SelectItem key={obj.id} value={obj.id}>
+                                        <div className="flex flex-col">
+                                            <span>{obj.name}</span>
+                                            <span className="text-xs text-muted-foreground">{obj.perspectiveName}</span>
+                                        </div>
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {selectedObjective && (
+                           <div className="flex flex-wrap gap-2">
+                             {selectedObjective.actionPlans.map(plan => (
+                                <Badge key={plan.id} variant="secondary">{plan.name}</Badge>
+                            ))}
+                           </div>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
 
-  const yAxisFormatter = (value: number) => {
-    if (selectedKpi?.unit === 'currency') return formatCurrency(value);
-    if (selectedKpi?.unit === 'percentage') return formatPercentage(value);
-    return value.toLocaleString('pt-BR');
-  }
+            {selectedObjective && (
+                <div className="space-y-6">
+                    <div>
+                        <h2 className="text-2xl font-bold">Painel de Evolução de Metas</h2>
+                        <p className="text-muted-foreground">Objetivo: {selectedObjective.name}</p>
+                    </div>
+                    
+                    {selectedObjective.kpis.map(kpi => {
+                        const kpiGoals = monthlyGoals[kpi.id] || [];
+                        return <GoalTable key={kpi.id} kpi={kpi} goals={kpiGoals} />;
+                    })}
 
-  const chartConfig = {
-    meta: {
-      label: "Meta",
-      color: "hsl(var(--muted-foreground) / 0.5)",
-    },
-    realizado: {
-      label: "Realizado",
-      color: "hsl(var(--primary))",
-    },
-  } satisfies ChartConfig;
-
-
-  return (
-    <div className="space-y-6">
-       <Card>
-            <CardHeader>
-                <CardTitle>Acompanhamento de Metas</CardTitle>
-                <CardDescription>Visualize o progresso mensal das suas metas em relação aos KPIs.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                  <Select onValueChange={(kpiId) => setSelectedKpi(allKpis.find(k => k.id === kpiId))} defaultValue={selectedKpi?.id}>
-                    <SelectTrigger className="w-full md:w-[300px]">
-                      <SelectValue placeholder="Selecione um KPI" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {allKpis.map(kpi => (
-                        <SelectItem key={kpi.id} value={kpi.id}>{kpi.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    {selectedObjective.kpis.length === 0 && (
+                        <div className="flex flex-col items-center justify-center text-center p-8 border rounded-md">
+                            <TrendingUp className="h-12 w-12 text-muted-foreground mb-4" />
+                            <p className="font-semibold">Nenhum KPI associado a este objetivo.</p>
+                            <p className="text-sm text-muted-foreground">Adicione KPIs na página de Objetivos para começar a acompanhar as metas.</p>
+                        </div>
+                    )}
                 </div>
-
-                {selectedKpi && (
-                  <Card>
-                    <CardHeader>
-                        <CardTitle className="text-xl">{selectedKpi.name}</CardTitle>
-                        <CardDescription>Unidade: {selectedKpi.unit}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                       <ChartContainer config={chartConfig} className="min-h-[400px] w-full">
-                            <BarChart data={chartData} accessibilityLayer>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" />
-                                <YAxis tickFormatter={yAxisFormatter} />
-                                <Tooltip 
-                                  content={<ChartTooltipContent 
-                                    formatter={(value, name) => (
-                                      <div className="flex flex-col">
-                                        <span className="capitalize">{name}</span>
-                                        <span className="font-bold">{yAxisFormatter(value as number)}</span>
-                                      </div>
-                                  )}/>} 
-                                />
-                                <Legend />
-                                <Bar dataKey="meta" fill="var(--color-meta)" name="Meta" radius={[4, 4, 0, 0]} />
-                                <Bar dataKey="realizado" fill="var(--color-realizado)" name="Realizado" radius={[4, 4, 0, 0]} />
-                            </BarChart>
-                        </ChartContainer>
-                    </CardContent>
-                  </Card>
-                )}
-            </CardContent>
-       </Card>
-    </div>
-  );
+            )}
+        </div>
+    );
 }
