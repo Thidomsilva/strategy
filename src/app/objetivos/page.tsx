@@ -90,18 +90,12 @@ function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger
                     <DialogTitle className="flex items-center gap-2">
                       <Plus className="h-5 w-5" /> Novo Objetivo Estratégico
                     </DialogTitle>
-                    <CardDescription>Adicione um novo objetivo para a perspectiva <span className="font-semibold text-primary">{perspectiveName || '...'}</span></CardDescription>
+                    <DialogDescription>
+                        Todo objetivo deve pertencer a uma perspectiva. {perspectiveName ? `Você está adicionando um objetivo à perspectiva: ${perspectiveName}.` : "Selecione a perspectiva para começar."}
+                    </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Nome do Objetivo *</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aumentar receita em 20%" />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="description">Descrição</Label>
-                        <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descreva detalhes do objetivo, metas específicas e como será medido..." />
-                    </div>
-                     {!perspectiveId && (
+                    {!perspectiveId && (
                          <div className="space-y-2">
                             <Label htmlFor="perspective">Perspectiva *</Label>
                             <Select value={selectedPerspectiveId} onValueChange={(value: Perspective['id']) => setSelectedPerspectiveId(value)}>
@@ -114,6 +108,14 @@ function AddObjectiveForm({ onAddObjective, perspectives, perspectiveId, trigger
                             </Select>
                         </div>
                     )}
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Nome do Objetivo *</Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aumentar receita em 20%" />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="description">Descrição</Label>
+                        <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descreva detalhes do objetivo, metas específicas e como será medido..." />
+                    </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="priority">Prioridade</Label>
