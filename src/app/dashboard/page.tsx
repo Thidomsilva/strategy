@@ -2,18 +2,7 @@
 "use client";
 
 import { useState } from 'react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription
-} from '@/components/ui/card';
 import { getOrganizationData } from '@/lib/data';
-import StrategyDashboard from '@/components/strategy-dashboard';
-import { Icons } from '@/components/icons';
-import { Target, Users, Workflow, BrainCircuit, Pencil, Plus, Trash2 } from 'lucide-react';
-import type { PerspectiveName } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,8 +14,8 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Pencil, Plus, Trash2, CheckCircle, Target, Gem } from 'lucide-react';
 
 const EditValueDialog = ({
   trigger,
@@ -102,7 +91,7 @@ const EditValuesListDialog = ({
     };
 
     const handleSave = () => {
-        onSave(values.filter(v => v.trim() !== '')); // Salva apenas valores não vazios
+        onSave(values.filter(v => v.trim() !== ''));
         setIsOpen(false);
     };
 
@@ -146,13 +135,6 @@ const EditValuesListDialog = ({
 export default function DashboardPage() {
   const [data, setData] = useState(getOrganizationData());
 
-  const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
-    Financeira: <Target className="h-5 w-5 text-muted-foreground" />,
-    Cliente: <Users className="h-5 w-5 text-muted-foreground" />,
-    'Processos Internos': <Workflow className="h-5 w-5 text-muted-foreground" />,
-    'Aprendizado e Crescimento': <BrainCircuit className="h-5 w-5 text-muted-foreground" />,
-  };
-
   const handleSaveMission = (newMission: string) => {
     setData({ ...data, mission: newMission });
   };
@@ -167,11 +149,13 @@ export default function DashboardPage() {
 
 
   return (
-    <>
-      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
-        <Card className="shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Missão</CardTitle>
+    <div className="space-y-8">
+      <div className="bg-card border rounded-lg p-6 md:p-8 shadow-sm">
+        <div className="flex justify-between items-start">
+            <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
+                <Target className="h-7 w-7 text-primary" />
+                Nossa Missão
+            </h2>
              <EditValueDialog
                 trigger={
                   <Button variant="ghost" size="icon">
@@ -182,14 +166,16 @@ export default function DashboardPage() {
                 initialValue={data.mission}
                 onSave={handleSaveMission}
             />
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">{data.mission}</p>
-          </CardContent>
-        </Card>
-        <Card className="shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Visão</CardTitle>
+        </div>
+        <p className="mt-4 text-muted-foreground text-lg">{data.mission}</p>
+      </div>
+
+      <div className="bg-card border rounded-lg p-6 md:p-8 shadow-sm">
+        <div className="flex justify-between items-start">
+            <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
+                <Gem className="h-7 w-7 text-primary" />
+                Nossa Visão
+            </h2>
             <EditValueDialog
                 trigger={
                   <Button variant="ghost" size="icon">
@@ -200,14 +186,16 @@ export default function DashboardPage() {
                 initialValue={data.vision}
                 onSave={handleSaveVision}
             />
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">{data.vision}</p>
-          </CardContent>
-        </Card>
-        <Card className="shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Valores Fundamentais</CardTitle>
+        </div>
+        <p className="mt-4 text-muted-foreground text-lg">{data.vision}</p>
+      </div>
+      
+      <div className="bg-card border rounded-lg p-6 md:p-8 shadow-sm">
+        <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
+                <CheckCircle className="h-7 w-7 text-primary" />
+                Nossos Valores
+            </h2>
             <EditValuesListDialog 
                trigger={
                   <Button variant="ghost" size="icon">
@@ -218,29 +206,15 @@ export default function DashboardPage() {
                 initialValues={data.values}
                 onSave={handleSaveValues}
             />
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-1">
-              {data.values.map((value) => (
-                <li key={value} className="text-muted-foreground flex items-center gap-2">
-                  <Icons.value className="h-4 w-4 text-accent" />
-                  <span>{value}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {data.values.map((value) => (
+            <div key={value} className="bg-background/50 p-4 rounded-lg text-center">
+                <p className="font-semibold text-lg text-foreground">{value}</p>
+            </div>
+            ))}
+        </div>
       </div>
-
-      <Card>
-        <CardHeader>
-            <CardTitle>Balanced Scorecard</CardTitle>
-            <CardDescription>Acompanhe os objetivos e KPIs da sua organização.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <StrategyDashboard data={data} perspectiveIcons={perspectiveIcons} />
-        </CardContent>
-      </Card>
-    </>
+    </div>
   );
 }
