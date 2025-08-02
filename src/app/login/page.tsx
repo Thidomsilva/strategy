@@ -6,13 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, Terminal } from 'lucide-react';
 import { StrategyLogo } from '@/components/logo';
 import { seedDatabase } from '@/lib/firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +35,7 @@ export default function LoginPage() {
       
       let errorMessage = 'Ocorreu um erro desconhecido. Verifique o console para mais detalhes.';
       if (typeof error.message === 'string') {
-        if (error.message.includes('firestore/permission-denied') || error.message.includes('firestore/failed-precondition')) {
+        if (error.message.includes('firestore/permission-denied') || error.message.includes('failed-precondition')) {
             errorMessage = "O banco de dados Firestore não foi criado ou as regras de segurança estão bloqueando a operação. Por favor, vá ao Console do Firebase, clique em 'Firestore Database' e depois em 'Criar banco de dados' no modo de produção. Após isso, tente popular novamente.";
         } else if (error.message.includes('already been seeded')) {
             errorMessage = 'O banco de dados já foi populado anteriormente. Não é necessário fazer isso de novo.';
