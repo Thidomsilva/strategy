@@ -19,11 +19,11 @@ const kpisData = {
 
 const actionPlansData = {
   'obj-fin-1': [
-    { id: 'ap-1', name: 'Expandir para novos mercados', responsible: 'Equipe de Vendas', status: 'Em Progresso' as const, priority: 'Alta' as const, deadline: '2024-12-31', department: 'Marketing' as const },
+    { id: 'ap-1', name: 'Expandir para novos mercados', responsible: 'Equipe de Vendas', status: 'Em Progresso' as const, priority: 'Alta' as const, startDate: '2024-01-01', deadline: '2024-12-31', department: 'Marketing' as const },
   ],
   'obj-cust-1': [
-      { id: 'ap-2', name: 'Implementação de CRM completo', responsible: 'Equipe de TI', status: 'Concluído' as const, priority: 'Alta' as const, deadline: '2024-06-30', department: 'TI' as const },
-      { id: 'ap-3', name: 'Campanha de marketing digital', responsible: 'Equipe de Marketing', status: 'Em Progresso' as const, priority: 'Média' as const, deadline: '2024-10-31', department: 'Marketing' as const },
+      { id: 'ap-2', name: 'Implementação de CRM completo', responsible: 'Equipe de TI', status: 'Concluído' as const, priority: 'Alta' as const, startDate: '2024-01-01', deadline: '2024-06-30', department: 'TI' as const },
+      { id: 'ap-3', name: 'Campanha de marketing digital', responsible: 'Equipe de Marketing', status: 'Em Progresso' as const, priority: 'Média' as const, startDate: '2024-01-01', deadline: '2024-10-31', department: 'Marketing' as const },
   ],
 };
 

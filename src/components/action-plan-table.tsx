@@ -13,6 +13,7 @@ export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
     'Em Progresso': 'bg-primary/20 text-primary-foreground hover:bg-primary/30 border-primary/30',
     'Em Espera': 'bg-warning/20 text-warning-foreground hover:bg-warning/30 border-warning/30',
     'Não Iniciado': 'bg-muted/80 text-muted-foreground hover:bg-muted border-muted-foreground/30',
+    'Planejado': 'bg-blue-500/20 text-blue-500 hover:bg-blue-500/30 border-blue-500/30',
   };
 
   const priorityColors: Record<ActionPlanPriority, string> = {
@@ -35,6 +36,7 @@ export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
             <TableHead>Responsável</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Prioridade</TableHead>
+            <TableHead>Início</TableHead>
             <TableHead>Prazo</TableHead>
           </TableRow>
         </TableHeader>
@@ -50,6 +52,7 @@ export default function ActionPlanTable({ actionPlans }: ActionPlanTableProps) {
               <TableCell className={cn("font-semibold", priorityColors[plan.priority])}>
                 {plan.priority}
               </TableCell>
+              <TableCell>{new Date(plan.startDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</TableCell>
               <TableCell>{new Date(plan.deadline).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</TableCell>
             </TableRow>
           ))}

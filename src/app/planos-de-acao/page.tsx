@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,7 +7,7 @@ import { Plus, Upload, List, Loader, CheckCircle, AlertCircle, CalendarIcon } fr
 import { getAllActionPlans } from '@/lib/data';
 import type { ActionPlan } from '@/lib/types';
 import ActionPlanTable from '@/components/action-plan-table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -34,19 +33,21 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
     const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
     const [responsible, setResponsible] = useState("");
-    const [status, setStatus] = useState<ActionPlan['status']>('Não Iniciado');
+    const [status, setStatus] = useState<ActionPlan['status']>('Planejado');
     const [priority, setPriority] = useState<ActionPlan['priority']>('Média');
+    const [startDate, setStartDate] = useState<Date | undefined>();
     const [deadline, setDeadline] = useState<Date | undefined>();
-    const [department, setDepartment] = useState<ActionPlan['department']>('TI');
+    const [department, setDepartment] = useState<ActionPlan['department']>('Geral');
 
     const handleSubmit = () => {
-        if (name && responsible && deadline) {
+        if (name && responsible && deadline && startDate) {
             const newPlan: ActionPlan = {
                 id: `ap-${Date.now()}`,
                 name,
                 responsible,
                 status,
                 priority,
+                startDate: startDate.toISOString(),
                 deadline: deadline.toISOString(),
                 department,
             };
@@ -54,10 +55,11 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
             // Reset form
             setName('');
             setResponsible('');
-            setStatus('Não Iniciado');
+            setStatus('Planejado');
             setPriority('Média');
+            setStartDate(undefined);
             setDeadline(undefined);
-            setDepartment('TI');
+            setDepartment('Geral');
             setOpen(false);
         }
     };
@@ -70,35 +72,37 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                     Novo Plano de Ação
                 </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="sm:max-w-[625px]">
                 <DialogHeader>
-                    <DialogTitle>Adicionar Novo Plano de Ação</DialogTitle>
+                    <DialogTitle>Novo Plano de Ação</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                        <Label htmlFor="name">Nome do Plano</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Otimizar processo de vendas" />
+                        <Label htmlFor="name">Título *</Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Digite o título do plano de ação" />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="responsible">Responsável</Label>
-                        <Input id="responsible" value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Ex: João da Silva" />
+                        <Label htmlFor="responsible">Responsável *</Label>
+                        <Input id="responsible" value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Nome do responsável" />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="department">Setor *</Label>
+                         <Select value={department} onValueChange={(value: ActionPlan['department']) => setDepartment(value)}>
+                            <SelectTrigger id="department">
+                                <SelectValue placeholder="Selecione o setor" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Geral">Geral</SelectItem>
+                                <SelectItem value="RH">RH</SelectItem>
+                                <SelectItem value="Financeiro">Financeiro</SelectItem>
+                                <SelectItem value="Marketing">Marketing</SelectItem>
+                                <SelectItem value="Operações">Operações</SelectItem>
+                                <SelectItem value="TI">TI</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="status">Status</Label>
-                            <Select value={status} onValueChange={(value: ActionPlan['status']) => setStatus(value)}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Selecione o status" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Não Iniciado">Não Iniciado</SelectItem>
-                                    <SelectItem value="Em Progresso">Em Progresso</SelectItem>
-                                    <SelectItem value="Concluído">Concluído</SelectItem>
-                                    <SelectItem value="Em Espera">Em Espera</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                         <div className="space-y-2">
                             <Label htmlFor="priority">Prioridade</Label>
                             <Select value={priority} onValueChange={(value: ActionPlan['priority']) => setPriority(value)}>
                                 <SelectTrigger>
@@ -111,10 +115,50 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                                 </SelectContent>
                             </Select>
                         </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="status">Status</Label>
+                            <Select value={status} onValueChange={(value: ActionPlan['status']) => setStatus(value)}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Selecione o status" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Planejado">Planejado</SelectItem>
+                                    <SelectItem value="Não Iniciado">Não Iniciado</SelectItem>
+                                    <SelectItem value="Em Progresso">Em Progresso</SelectItem>
+                                    <SelectItem value="Concluído">Concluído</SelectItem>
+                                    <SelectItem value="Em Espera">Em Espera</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                      <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="deadline">Prazo</Label>
+                            <Label htmlFor="start-date">Data de Início</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full justify-start text-left font-normal",
+                                            !startDate && "text-muted-foreground"
+                                        )}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {startDate ? format(startDate, "dd/MM/yyyy", { timeZone: 'UTC' }) : <span>dd/mm/aaaa</span>}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar
+                                        mode="single"
+                                        selected={startDate}
+                                        onSelect={setStartDate}
+                                        initialFocus
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="deadline">Data de Fim</Label>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <Button
@@ -125,7 +169,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                                         )}
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {deadline ? format(deadline, "PPP", { timeZone: 'UTC' }) : <span>Escolha uma data</span>}
+                                        {deadline ? format(deadline, "dd/MM/yyyy", { timeZone: 'UTC' }) : <span>dd/mm/aaaa</span>}
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">
@@ -138,28 +182,13 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                                 </PopoverContent>
                             </Popover>
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="department">Departamento</Label>
-                             <Select value={department} onValueChange={(value: ActionPlan['department']) => setDepartment(value)}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Selecione o departamento" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="RH">RH</SelectItem>
-                                    <SelectItem value="Financeiro">Financeiro</SelectItem>
-                                    <SelectItem value="Marketing">Marketing</SelectItem>
-                                    <SelectItem value="Operações">Operações</SelectItem>
-                                    <SelectItem value="TI">TI</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
                     </div>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button variant="outline">Cancelar</Button>
                     </DialogClose>
-                    <Button onClick={handleSubmit}>Salvar</Button>
+                    <Button onClick={handleSubmit}>Criar</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

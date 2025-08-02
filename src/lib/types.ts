@@ -1,8 +1,8 @@
 
 
-export type ActionPlanStatus = 'Não Iniciado' | 'Em Progresso' | 'Concluído' | 'Em Espera';
+export type ActionPlanStatus = 'Planejado' | 'Não Iniciado' | 'Em Progresso' | 'Concluído' | 'Em Espera';
 export type ActionPlanPriority = 'Alta' | 'Média' | 'Baixa';
-export type Department = 'RH' | 'Financeiro' | 'Marketing' | 'Operações' | 'TI';
+export type Department = 'Geral' | 'RH' | 'Financeiro' | 'Marketing' | 'Operações' | 'TI';
 
 export interface ActionPlan {
   id: string;
@@ -10,6 +10,7 @@ export interface ActionPlan {
   responsible: string;
   status: ActionPlanStatus;
   priority: ActionPlanPriority;
+  startDate: string;
   deadline: string;
   department: Department;
 }
