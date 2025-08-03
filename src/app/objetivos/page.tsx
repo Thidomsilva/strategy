@@ -11,7 +11,7 @@ import type { Perspective, PerspectiveName, Objective as ObjectiveType, SwotItem
 import { DollarSign, Users, Workflow, BrainCircuit, Plus, CalendarIcon, Edit, Trash2, Loader2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -28,7 +28,7 @@ const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
   'Aprendizado e Crescimento': <BrainCircuit className="h-6 w-6 text-primary" />,
 };
 
-function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, trigger }: { onAddObjective: () => void, perspectives: Perspective[], teamMembers: TeamMember[], trigger: React.ReactNode }) {
+function AddObjectiveForm({ onAddObjective, perspectives, teamMembers }: { onAddObjective: () => void, perspectives: Perspective[], teamMembers: TeamMember[] }) {
     const { toast } = useToast();
     const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
@@ -84,7 +84,10 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, trigger }
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                {trigger}
+                <Button>
+                  <Plus className="mr-2 h-4 w-4" />
+                    Novo Objetivo
+                </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[625px]">
                 <DialogHeader>
@@ -440,12 +443,6 @@ export default function StrategyPage() {
             onAddObjective={handleObjectiveAdded}
             teamMembers={teamMembers}
             perspectives={perspectives}
-            trigger={
-                <Button disabled={loading}>
-                    {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-                    Novo Objetivo
-                </Button>
-            }
         />
       </div>
 
