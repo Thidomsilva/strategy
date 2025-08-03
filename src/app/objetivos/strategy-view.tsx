@@ -435,8 +435,8 @@ export default function StrategyView({ initialPerspectives, initialTeamMembers }
         </div>
         <AddObjectiveForm
             onAddObjective={handleObjectiveAdded}
-            teamMembers={teamMembers}
             perspectives={perspectives}
+            teamMembers={teamMembers}
             disabled={loading}
         />
       </div>
