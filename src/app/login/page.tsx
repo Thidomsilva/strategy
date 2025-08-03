@@ -35,8 +35,8 @@ export default function LoginPage() {
       
       let errorMessage = 'Ocorreu um erro desconhecido. Verifique o console para mais detalhes.';
       if (typeof error.message === 'string') {
-        if (error.message.includes('permission-denied') || error.message.includes('failed-precondition')) {
-            errorMessage = "A API do Cloud Firestore não foi habilitada neste projeto ou está desativada. Por favor, visite o console do Google Cloud para habilitar a API do Firestore para o projeto 'strategy-bsc' e tente novamente. Se você acabou de habilitar, aguarde alguns minutos para que a alteração seja propagada.";
+        if (error.message.includes('permission-denied') || error.message.includes('failed-precondition') || error.message.includes('PERMISSION_DENIED')) {
+            errorMessage = "A API do Cloud Firestore não foi habilitada neste projeto ou está desativada. Por favor, visite o console do Google Cloud para habilitar a API do Firestore para o projeto 'strategy-bsc' e tente novamente. Se você acabou de habilitar, aguarde alguns minutos para que a alteração seja propagada. O link direto para habilitar é: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=strategy-bsc";
         } else if (error.message.includes('already been seeded')) {
             errorMessage = 'O banco de dados já foi populado anteriormente. Não é necessário fazer isso de novo.';
         } else {
@@ -50,7 +50,7 @@ export default function LoginPage() {
         title: 'Erro ao Popular o Banco',
         description: errorMessage,
         variant: 'destructive',
-        duration: 9000,
+        duration: 15000,
       });
     } finally {
         setIsSeeding(false);
