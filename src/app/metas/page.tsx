@@ -1,2 +1,3 @@
-// This file was intentionally left blank to resolve a routing conflict.
-// The correct page is located at /src/app/(app)/metas/page.tsx
+// Este arquivo foi intencionalmente modificado para resolver um conflito de roteamento.
+// A página correta para esta rota está localizada em /src/app/(app)/metas/page.tsx
+export default function MetasPlaceholder() { return null; }
