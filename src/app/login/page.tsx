@@ -35,8 +35,8 @@ export default function LoginPage() {
       
       let errorMessage = 'Ocorreu um erro desconhecido. Verifique o console para mais detalhes.';
       if (typeof error.message === 'string') {
-        if (error.message.includes('firestore/permission-denied') || error.message.includes('failed-precondition')) {
-            errorMessage = "O banco de dados Firestore não foi criado ou as regras de segurança estão bloqueando a operação. Por favor, vá ao Console do Firebase, clique em 'Firestore Database' e depois em 'Criar banco de dados' no modo de produção. Após isso, tente popular novamente.";
+        if (error.message.includes('permission-denied') || error.message.includes('failed-precondition')) {
+            errorMessage = "A API do Cloud Firestore não foi habilitada neste projeto ou está desativada. Por favor, visite o console do Google Cloud para habilitar a API do Firestore para o projeto 'strategy-bsc' e tente novamente. Se você acabou de habilitar, aguarde alguns minutos para que a alteração seja propagada.";
         } else if (error.message.includes('already been seeded')) {
             errorMessage = 'O banco de dados já foi populado anteriormente. Não é necessário fazer isso de novo.';
         } else {
