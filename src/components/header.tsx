@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from "next/link";
@@ -24,23 +23,9 @@ import { usePathname } from "next/navigation";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const pageTitles: Record<string, string> = {
-    '/dashboard': 'Dashboard',
-    '/mapa-estrategico': 'Mapa Estratégico',
-    '/objetivos': 'Estratégia',
-    '/indicadores': 'Indicadores',
-    '/planos-de-acao': 'Planos de Ação',
-    '/metas': 'Metas',
-    '/equipe': 'Equipe',
-    '/manual': 'Manual do Sistema',
-    '/configuracoes': 'Configurações',
-};
-
-
 export default function Header() {
   const pathname = usePathname();
-  const title = pageTitles[pathname] || 'Dashboard';
-
+  
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
       <Sheet>
@@ -126,7 +111,6 @@ export default function Header() {
         </SheetContent>
       </Sheet>
       <div className="w-full flex-1">
-        <h1 className="text-lg font-semibold md:text-2xl">{title}</h1>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
