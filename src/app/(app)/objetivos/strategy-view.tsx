@@ -1,8 +1,7 @@
 
-
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from '@/components/ui/dialog';
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
+import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
@@ -143,7 +142,7 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled 
                                         )}
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {deadline ? format(deadline, "PPP") : <span>dd/mm/aaaa</span>}
+                                        {deadline ? format(deadline, "PPP", { timeZone: 'UTC' }) : <span>dd/mm/aaaa</span>}
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">
@@ -333,9 +332,9 @@ const SwotCategoryCard = ({ title, items, colorClass, category, onAddItem, onUpd
 const SwotView = () => {
   const [swot, setSwot] = useState<SWOT | null>(null);
 
-  useEffect(() => {
+  useState(() => {
       getSwotData().then(setSwot);
-  }, []);
+  });
 
   const handleAddItem = (category: keyof SWOT, item: SwotItem) => {
     setSwot(prevSwot => prevSwot ? ({

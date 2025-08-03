@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -147,7 +146,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                                         )}
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {startDate ? format(startDate, "dd/MM/yyyy", { timeZone: 'UTC' }) : <span>dd/mm/aaaa</span>}
+                                        {startDate ? format(startDate, "dd/MM/yyyy") : <span>dd/mm/aaaa</span>}
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">
@@ -173,7 +172,7 @@ function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => voi
                                         )}
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {deadline ? format(deadline, "dd/MM/yyyy", { timeZone: 'UTC' }) : <span>dd/mm/aaaa</span>}
+                                        {deadline ? format(deadline, "dd/MM/yyyy") : <span>dd/mm/aaaa</span>}
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">

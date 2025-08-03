@@ -1,5 +1,4 @@
 
-
 import { getPerspectives, getTeamMembers } from "@/lib/firebase/firestore";
 import StrategyView from "./strategy-view";
 
