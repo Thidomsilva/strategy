@@ -26,7 +26,7 @@ const perspectiveIcons: Record<PerspectiveName, React.ReactNode> = {
   'Aprendizado e Crescimento': <BrainCircuit className="h-6 w-6 text-primary" />,
 };
 
-function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled }: { onAddObjective: () => void, perspectives: Perspective[], teamMembers: TeamMember[], disabled?: boolean }) {
+function AddObjectiveForm({ onAddObjective, perspective, teamMembers, trigger }: { onAddObjective: () => void, perspective: Perspective, teamMembers: TeamMember[], trigger: React.ReactNode }) {
     const { toast } = useToast();
     const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
@@ -34,12 +34,9 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled 
     const [priority, setPriority] = useState<ObjectiveType['priority']>('Média');
     const [deadline, setDeadline] = useState<Date | undefined>();
     const [responsible, setResponsible] = useState<string | undefined>();
-    const [selectedPerspectiveId, setSelectedPerspectiveId] = useState<Perspective['id'] | undefined>();
     
-    const perspectiveName = perspectives.find(p => p.id === selectedPerspectiveId)?.name;
-
     const handleSubmit = async () => {
-        if (name && deadline && responsible && selectedPerspectiveId) {
+        if (name && deadline && responsible && perspective.id) {
             const newObjective: Omit<ObjectiveType, 'id' | 'kpis' | 'actionPlans'> = {
                 name,
                 description,
@@ -49,7 +46,7 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled 
             };
             
             try {
-                await addObjective(selectedPerspectiveId, newObjective);
+                await addObjective(perspective.id, newObjective);
                 toast({
                     title: "Sucesso!",
                     description: "Novo objetivo estratégico criado.",
@@ -61,7 +58,6 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled 
                 setPriority('Média');
                 setDeadline(undefined);
                 setResponsible(undefined);
-                setSelectedPerspectiveId(undefined);
                 setOpen(false);
             } catch (error) {
                 toast({
@@ -82,10 +78,7 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button disabled={disabled}>
-                  {disabled ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-                  Novo Objetivo
-                </Button>
+                {trigger}
             </DialogTrigger>
             <DialogContent className="sm:max-w-[625px]">
                 <DialogHeader>
@@ -93,21 +86,10 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled 
                       <Plus className="h-5 w-5" /> Novo Objetivo Estratégico
                     </DialogTitle>
                     <DialogDescription>
-                        Todo objetivo deve pertencer a uma perspectiva. {perspectiveName ? `Você está adicionando um objetivo à perspectiva: ${perspectiveName}.` : "Selecione a perspectiva para começar."}
+                        Você está adicionando um objetivo para a perspectiva: <strong className="text-foreground">{perspective.name}</strong>.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
-                     <div className="space-y-2">
-                        <Label htmlFor="perspective">Perspectiva *</Label>
-                        <Select value={selectedPerspectiveId} onValueChange={(value: Perspective['id']) => setSelectedPerspectiveId(value)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Selecione a perspectiva" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {perspectives.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
-                    </div>
                     <div className="space-y-2">
                         <Label htmlFor="name">Nome do Objetivo *</Label>
                         <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Aumentar receita em 20%" />
@@ -142,7 +124,7 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled 
                                         )}
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {deadline ? format(deadline, "PPP", { timeZone: 'UTC' }) : <span>dd/mm/aaaa</span>}
+                                        {deadline ? format(deadline, "PPP") : <span>dd/mm/aaaa</span>}
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">
@@ -183,18 +165,29 @@ function AddObjectiveForm({ onAddObjective, perspectives, teamMembers, disabled 
     );
 }
 
-const PerspectiveCard = ({ perspective }: { perspective: Perspective; }) => {
+const PerspectiveCard = ({ perspective, teamMembers, onObjectiveAdded }: { perspective: Perspective; teamMembers: TeamMember[], onObjectiveAdded: () => void }) => {
   return (
-    <Card className="shadow-sm">
+    <Card className="shadow-sm flex flex-col">
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             {perspectiveIcons[perspective.name]}
             <span>{perspective.name}</span>
           </div>
+           <AddObjectiveForm 
+                perspective={perspective}
+                teamMembers={teamMembers}
+                onAddObjective={onObjectiveAdded}
+                trigger={
+                    <Button variant="ghost" size="sm">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Novo Objetivo
+                    </Button>
+                }
+            />
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-grow">
         {perspective.objectives.length > 0 ? (
           <ul className="space-y-2">
             {perspective.objectives.map((obj) => (
@@ -202,7 +195,9 @@ const PerspectiveCard = ({ perspective }: { perspective: Perspective; }) => {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">Nenhum objetivo cadastrado.</p>
+          <div className="text-sm text-muted-foreground text-center h-full flex items-center justify-center">
+            <p>Nenhum objetivo cadastrado.</p>
+          </div>
         )}
       </CardContent>
     </Card>
@@ -433,12 +428,6 @@ export default function StrategyView({ initialPerspectives, initialTeamMembers }
           <h1 className="text-3xl font-bold tracking-tight">Estratégia</h1>
           <p className="text-muted-foreground">Defina missão, visão, valores e objetivos estratégicos</p>
         </div>
-        <AddObjectiveForm
-            onAddObjective={handleObjectiveAdded}
-            perspectives={perspectives}
-            teamMembers={teamMembers}
-            disabled={loading}
-        />
       </div>
 
       <Tabs defaultValue="bsc">
@@ -458,7 +447,12 @@ export default function StrategyView({ initialPerspectives, initialTeamMembers }
           ) : (
              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {perspectives.map((perspective) => (
-                  <PerspectiveCard key={perspective.id} perspective={perspective} />
+                  <PerspectiveCard 
+                    key={perspective.id} 
+                    perspective={perspective} 
+                    teamMembers={teamMembers}
+                    onObjectiveAdded={handleObjectiveAdded}
+                  />
                 ))}
              </div>
           )}
