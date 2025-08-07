@@ -140,25 +140,7 @@ const initialData = {
 export async function seedDatabase() {
   
   console.log("Seeding database...");
-  const seedingControlDocRef = doc(db, 'internal', 'seedingControl');
   
-  try {
-    const controlDoc = await getDoc(seedingControlDocRef);
-    if (controlDoc.exists()) {
-      console.log("Database already seeded. Skipping.");
-      throw new Error("O banco de dados já foi populado com os dados iniciais.");
-    }
-  } catch (error: any) {
-    // If getting the doc fails because of 'not-found', it means the database itself doesn't exist yet.
-    // This is expected on the first run, so we can ignore this specific error and proceed.
-    // For other errors, we re-throw them.
-    if (!error.message.includes('NOT_FOUND')) {
-      throw error;
-    }
-    console.log("Firestore database not found, proceeding with seeding...");
-  }
-
-
   const batch = writeBatch(db);
 
   // Seed organization details
@@ -216,6 +198,7 @@ export async function seedDatabase() {
   }
 
   // Set the seeding control document
+  const seedingControlDocRef = doc(db, 'internal', 'seedingControl');
   batch.set(seedingControlDocRef, { seeded: true, seededAt: new Date().toISOString() });
 
   try {
