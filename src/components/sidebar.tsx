@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { Home, Target, Gauge, ListChecks, Map, ListTodo, Users, Settings, BookOpen, BarChart3 } from "lucide-react";
+import { Home, Target, Gauge, ListChecks, Map, ListTodo, Users, Settings, BookOpen, BarChart3, Library, Search, Gem } from "lucide-react";
 import { Icons } from "./icons";
 
 export default function Sidebar() {
@@ -22,12 +22,26 @@ export default function Sidebar() {
               <Home className="h-4 w-4" />
               Dashboard
             </Link>
+             <Link
+              href="/fundamentos"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+            >
+              <Library className="h-4 w-4" />
+              Fundamentos
+            </Link>
+             <Link
+              href="/analise-swot"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+            >
+              <Search className="h-4 w-4" />
+              Análise SWOT
+            </Link>
             <Link
               href="/objetivos"
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
             >
               <Target className="h-4 w-4" />
-              Estratégia
+              Objetivos BSC
             </Link>
             <Link
               href="/indicadores"

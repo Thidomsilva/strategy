@@ -17,7 +17,9 @@ import {
   BookOpen,
   User,
   LogOut,
-  ChevronDown
+  ChevronDown,
+  Library,
+  Search
 } from "lucide-react";
 import { Icons } from "./icons";
 import { usePathname } from "next/navigation";
@@ -52,12 +54,26 @@ export default function Header() {
               <Home className="h-5 w-5" />
               Dashboard
             </Link>
+            <Link
+              href="/fundamentos"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Library className="h-5 w-5" />
+              Fundamentos
+            </Link>
              <Link
+              href="/analise-swot"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Search className="h-5 w-5" />
+              Análise SWOT
+            </Link>
+            <Link
               href="/objetivos"
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
             >
               <Target className="h-5 w-5" />
-              Estratégia
+              Objetivos BSC
             </Link>
             <Link
               href="/indicadores"
