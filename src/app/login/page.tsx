@@ -33,9 +33,9 @@ export default function LoginPage() {
       console.error("Erro ao popular o banco de dados:", error);
       
       let errorMessage = 'Ocorreu um erro desconhecido. Verifique o console para mais detalhes.';
-      if (typeof error.message === 'string') {
+       if (typeof error.message === 'string') {
         if (error.message.includes('permission-denied') || error.message.includes('failed-precondition') || error.message.includes('PERMISSION_DENIED') || error.message.includes('NOT_FOUND')) {
-            errorMessage = "A API do Cloud Firestore não foi habilitada neste projeto ou está desativada. Por favor, visite o console do Google Cloud para habilitar a API do Firestore para o projeto 'strategy-bsc' e tente novamente. Se você acabou de habilitar, aguarde alguns minutos para que a alteração seja propagada. O link direto para habilitar é: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=strategy-bsc";
+            errorMessage = "Ocorreu um erro de permissão ou o serviço ainda não está pronto. Verifique se a API do Firestore está habilitada no seu projeto e se suas regras de segurança permitem escrita. Se você acabou de habilitar a API, aguarde alguns minutos. Link para o console: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=strategy-bsc";
         } else if (error.message.includes('O banco de dados já foi populado com os dados iniciais.')) {
             errorMessage = 'O banco de dados já foi populado anteriormente. Não é necessário fazer isso de novo.';
         } else {

@@ -138,22 +138,6 @@ const initialData = {
 
 // Function to seed the database with initial data
 export async function seedDatabase() {
-  const seedingControlDocRef = doc(db, 'internal', 'seedingControl');
-  
-  try {
-    const seedingControlDoc = await getDoc(seedingControlDocRef);
-
-    if (seedingControlDoc.exists()) {
-      console.log("Database already seeded. Skipping.");
-      throw new Error("O banco de dados já foi populado com os dados iniciais.");
-    }
-  } catch (error: any) {
-     if (error.code === 'unavailable' || error.code === 'permission-denied' || error.message.includes('offline')) {
-       throw new Error("A API do Cloud Firestore não foi habilitada neste projeto ou está desativada. Por favor, visite o console do Google Cloud para habilitar a API do Firestore para o projeto 'strategy-bsc' e tente novamente. Se você acabou de habilitar, aguarde alguns minutos para que a alteração seja propagada. O link direto para habilitar é: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=strategy-bsc");
-    }
-    // Rethrow other errors
-    throw error;
-  }
   
   console.log("Seeding database...");
   const batch = writeBatch(db);
@@ -213,10 +197,23 @@ export async function seedDatabase() {
   }
 
   // Set the seeding control document
+  const seedingControlDocRef = doc(db, 'internal', 'seedingControl');
   batch.set(seedingControlDocRef, { seeded: true, seededAt: new Date().toISOString() });
 
-  await batch.commit();
-  console.log("Database seeded successfully!");
+  try {
+    await batch.commit();
+    console.log("Database seeded successfully!");
+  } catch (error: any) {
+    console.error("Error committing batch:", error);
+     if (error.code === 'permission-denied' || error.message.includes('permission-denied')) {
+        const seedingControlDoc = await getDoc(seedingControlDocRef);
+        if (seedingControlDoc.exists()) {
+          console.log("Database already seeded. Skipping.");
+          throw new Error("O banco de dados já foi populado com os dados iniciais.");
+        }
+    }
+    throw error;
+  }
 }
 
 
