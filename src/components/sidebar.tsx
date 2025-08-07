@@ -23,13 +23,6 @@ export default function Sidebar() {
               Dashboard
             </Link>
             <Link
-              href="/mapa-estrategico"
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-            >
-              <Map className="h-4 w-4" />
-              Mapa Estratégico
-            </Link>
-            <Link
               href="/objetivos"
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
             >
@@ -56,6 +49,13 @@ export default function Sidebar() {
             >
               <BarChart3 className="h-4 w-4" />
               Metas
+            </Link>
+             <Link
+              href="/mapa-estrategico"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+            >
+              <Map className="h-4 w-4" />
+              Mapa Estratégico
             </Link>
              <Link
               href="/equipe"

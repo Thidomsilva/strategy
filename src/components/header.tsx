@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link";
@@ -51,14 +52,7 @@ export default function Header() {
               <Home className="h-5 w-5" />
               Dashboard
             </Link>
-            <Link
-              href="/mapa-estrategico"
-              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
-            >
-              <Map className="h-5 w-5" />
-              Mapa Estratégico
-            </Link>
-            <Link
+             <Link
               href="/objetivos"
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
             >
@@ -85,6 +79,13 @@ export default function Header() {
             >
               <BarChart3 className="h-5 w-5" />
               Metas
+            </Link>
+            <Link
+              href="/mapa-estrategico"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Map className="h-5 w-5" />
+              Mapa Estratégico
             </Link>
             <Link
               href="/equipe"
