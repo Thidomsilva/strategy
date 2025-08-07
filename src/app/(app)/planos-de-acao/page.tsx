@@ -43,7 +43,7 @@ export default async function ActionPlansPage() {
               <Upload className="mr-2 h-4 w-4" />
               Importar Excel
             </Button>
-            <AddActionPlanForm onAddPlan={() => {}} />
+            <AddActionPlanForm />
           </div>
         </div>
 
@@ -65,7 +65,7 @@ export default async function ActionPlansPage() {
             <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-24 text-center">
               <p className="text-muted-foreground">Nenhum plano de ação criado ainda.</p>
                <div className="mt-4">
-                  <AddActionPlanForm onAddPlan={() => {}} />
+                  <AddActionPlanForm />
                </div>
             </div>
           )}
