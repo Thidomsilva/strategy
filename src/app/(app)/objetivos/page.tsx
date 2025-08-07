@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { AlertTriangle, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import SeedingButton from "@/components/seeding-button";
 
 
 const FirestoreNotEnabledError = () => (
@@ -26,14 +27,17 @@ const FirestoreNotEnabledError = () => (
                 <li>Clique no botão <strong className="font-semibold">"Criar banco de dados"</strong>.</li>
                 <li>Escolha o modo de <strong className="font-semibold">Produção</strong> e clique em "Avançar".</li>
                 <li>Selecione uma localização para o seu banco de dados (por exemplo, <code className="bg-muted-foreground/20 px-1 py-0.5 rounded">southamerica-east1 (São Paulo)</code>) e clique em <strong className="font-semibold">"Ativar"</strong>.</li>
-                 <li>Após a criação, atualize esta página.</li>
+                 <li>Após a criação, <strong className="font-semibold">popule o banco de dados</strong> usando o botão abaixo e depois atualize esta página.</li>
             </ol>
-            <Button asChild>
-                <a href="https://console.firebase.google.com/project/strategy-bsc/firestore" target="_blank" rel="noopener noreferrer">
-                    Ir para o Console do Firebase
-                    <ExternalLink className="ml-2 h-4 w-4" />
-                </a>
-            </Button>
+            <div className="flex items-center gap-4">
+                <Button asChild>
+                    <a href="https://console.firebase.google.com/project/strategy-bsc/firestore" target="_blank" rel="noopener noreferrer">
+                        Ir para o Console do Firebase
+                        <ExternalLink className="ml-2 h-4 w-4" />
+                    </a>
+                </Button>
+                <SeedingButton />
+            </div>
         </CardContent>
     </Card>
 );

@@ -140,6 +140,25 @@ const initialData = {
 export async function seedDatabase() {
   
   console.log("Seeding database...");
+  const seedingControlDocRef = doc(db, 'internal', 'seedingControl');
+  
+  try {
+    const controlDoc = await getDoc(seedingControlDocRef);
+    if (controlDoc.exists()) {
+      console.log("Database already seeded. Skipping.");
+      throw new Error("O banco de dados já foi populado com os dados iniciais.");
+    }
+  } catch (error: any) {
+    // If getting the doc fails because of 'not-found', it means the database itself doesn't exist yet.
+    // This is expected on the first run, so we can ignore this specific error and proceed.
+    // For other errors, we re-throw them.
+    if (!error.message.includes('NOT_FOUND')) {
+      throw error;
+    }
+    console.log("Firestore database not found, proceeding with seeding...");
+  }
+
+
   const batch = writeBatch(db);
 
   // Seed organization details
@@ -197,7 +216,6 @@ export async function seedDatabase() {
   }
 
   // Set the seeding control document
-  const seedingControlDocRef = doc(db, 'internal', 'seedingControl');
   batch.set(seedingControlDocRef, { seeded: true, seededAt: new Date().toISOString() });
 
   try {
@@ -205,13 +223,12 @@ export async function seedDatabase() {
     console.log("Database seeded successfully!");
   } catch (error: any) {
     console.error("Error committing batch:", error);
-     if (error.code === 'permission-denied' || error.message.includes('permission-denied')) {
-        const seedingControlDoc = await getDoc(seedingControlDocRef);
-        if (seedingControlDoc.exists()) {
-          console.log("Database already seeded. Skipping.");
-          throw new Error("O banco de dados já foi populado com os dados iniciais.");
-        }
+     if (error.code === 'permission-denied' || error.message.includes('permission-denied') || error.message.includes('unauthenticated')) {
+        throw new Error("Erro de permissão ao escrever no banco. Verifique suas Regras de Segurança no Console do Firebase para permitir escritas não autenticadas durante a configuração inicial (ex: 'allow read, write: if true;').");
     }
+     if (error.code === 'not-found' || error.message.includes('NOT_FOUND')) {
+        throw new Error("Ainda não foi possível conectar ao Firestore. Se você acabou de criar o banco de dados, por favor, aguarde alguns minutos para a configuração ser finalizada e tente novamente.");
+     }
     throw error;
   }
 }

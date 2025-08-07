@@ -11,51 +11,12 @@ import { seedDatabase } from '@/lib/firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import SeedingButton from '@/components/seeding-button';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const [isSeeding, setIsSeeding] = useState(false);
-  const [seedingError, setSeedingError] = useState<string | null>(null);
-  const { toast } = useToast();
   const router = useRouter();
 
-  const handleSeed = async () => {
-    setIsSeeding(true);
-    setSeedingError(null);
-    try {
-      await seedDatabase();
-      toast({
-        title: 'Sucesso!',
-        description: 'O banco de dados foi populado com os dados iniciais. Você já pode entrar.',
-        variant: 'default',
-      });
-    } catch (error: any) {
-      console.error("Erro ao popular o banco de dados:", error);
-      
-      let errorMessage = 'Ocorreu um erro desconhecido. Verifique o console para mais detalhes.';
-       if (typeof error.message === 'string') {
-        if (error.message.includes('permission-denied') || error.message.includes('failed-precondition') || error.message.includes('PERMISSION_DENIED') || error.message.includes('NOT_FOUND')) {
-            errorMessage = "Ocorreu um erro de permissão ou o serviço ainda não está pronto. Verifique se a API do Firestore está habilitada no seu projeto e se suas regras de segurança permitem escrita. Se você acabou de habilitar a API, aguarde alguns minutos. Link para o console: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=strategy-bsc";
-        } else if (error.message.includes('O banco de dados já foi populado com os dados iniciais.')) {
-            errorMessage = 'O banco de dados já foi populado anteriormente. Não é necessário fazer isso de novo.';
-        } else {
-            errorMessage = error.message;
-        }
-      }
-      
-      setSeedingError(errorMessage);
-      
-      toast({
-        title: 'Erro ao Popular o Banco',
-        description: errorMessage,
-        variant: 'destructive',
-        duration: 15000,
-      });
-    } finally {
-        setIsSeeding(false);
-    }
-  };
-  
   const handleLogin = () => {
     // Em um app real, aqui teria a lógica de autenticação.
     // Por enquanto, apenas redirecionamos para o dashboard.
@@ -110,19 +71,7 @@ export default function LoginPage() {
             
              <div className="text-center text-xs text-muted-foreground pt-4 space-y-2">
                 <p>É a sua primeira vez? Popule o banco de dados antes de entrar.</p>
-                <Button variant="link" onClick={handleSeed} className="text-xs h-auto" disabled={isSeeding}>
-                    {isSeeding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    {isSeeding ? 'Populando...' : 'Popular Banco de Dados'}
-                </Button>
-                 {seedingError && (
-                    <Alert variant="destructive" className="text-left">
-                        <Terminal className="h-4 w-4" />
-                        <AlertTitle>Ação Necessária</AlertTitle>
-                        <AlertDescription>
-                            {seedingError}
-                        </AlertDescription>
-                    </Alert>
-                )}
+                <SeedingButton />
             </div>
           </CardContent>
         </Card>

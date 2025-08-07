@@ -8,6 +8,7 @@ import { getPerspectives } from '@/lib/firebase/firestore';
 import type { KPI, Objective, Perspective } from '@/lib/types';
 import KpiCard from '@/components/kpi-card';
 import AddKpiForm from './add-kpi-form';
+import SeedingButton from "@/components/seeding-button";
 
 
 const KpiStatCard = ({ title, value, icon, colorClass }: { title: string; value: number; icon: React.ReactNode, colorClass?: string }) => (
@@ -48,14 +49,17 @@ const FirestoreNotEnabledError = () => (
                 <li>Clique no botão <strong className="font-semibold">"Criar banco de dados"</strong>.</li>
                 <li>Escolha o modo de <strong className="font-semibold">Produção</strong> e clique em "Avançar".</li>
                 <li>Selecione uma localização para o seu banco de dados (por exemplo, <code className="bg-muted-foreground/20 px-1 py-0.5 rounded">southamerica-east1 (São Paulo)</code>) e clique em <strong className="font-semibold">"Ativar"</strong>.</li>
-                 <li>Após a criação, atualize esta página.</li>
+                 <li>Após a criação, <strong className="font-semibold">popule o banco de dados</strong> usando o botão abaixo e depois atualize esta página.</li>
             </ol>
-            <Button asChild>
-                <a href="https://console.firebase.google.com/project/strategy-bsc/firestore" target="_blank" rel="noopener noreferrer">
-                    Ir para o Console do Firebase
-                    <ExternalLink className="ml-2 h-4 w-4" />
-                </a>
-            </Button>
+             <div className="flex items-center gap-4">
+                <Button asChild>
+                    <a href="https://console.firebase.google.com/project/strategy-bsc/firestore" target="_blank" rel="noopener noreferrer">
+                        Ir para o Console do Firebase
+                        <ExternalLink className="ml-2 h-4 w-4" />
+                    </a>
+                </Button>
+                <SeedingButton />
+             </div>
         </CardContent>
     </Card>
 );
@@ -82,7 +86,7 @@ export default async function IndicadoresPage() {
                     <h1 className="text-3xl font-bold tracking-tight">Indicadores</h1>
                     <p className="text-muted-foreground">Monitore e gerencie seus KPIs estratégicos</p>
                     </div>
-                    <AddKpiForm objectives={allObjectives} />
+                    <AddKpiForm objectives={allObjectives} onAddKpi={() => {}} />
                 </div>
 
                 <Tabs defaultValue="overview">
@@ -106,7 +110,7 @@ export default async function IndicadoresPage() {
                                 <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-24 text-center">
                                     <p className="text-muted-foreground">Nenhum indicador para exibir na visão geral.</p>
                                     <div className="mt-4">
-                                        <AddKpiForm objectives={allObjectives} />
+                                        <AddKpiForm objectives={allObjectives} onAddKpi={() => {}}/>
                                     </div>
                                 </div>
                             )}
