@@ -1,25 +1,26 @@
 
-
-"use client";
-
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CheckSquare, Circle, Target, BarChart2, ListTodo, ArrowDown, ArrowUp, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CheckSquare, Target, BarChart2, ListTodo, ArrowDown, ArrowUp } from 'lucide-react';
 import { getPerspectives } from "@/lib/firebase/firestore";
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import type { Objective, Perspective, ActionPlan, KPI } from "@/lib/types";
 
-// --- HELPERS ---
+// --- HELPERS (permanecem no servidor) ---
 const getKpiPerformance = (kpi: KPI) => kpi.target > 0 ? (kpi.current / kpi.target) * 100 : 0;
 const getObjectivePerformance = (objective: Objective) => {
     if (!objective.kpis || objective.kpis.length === 0) return 0;
     const totalPerformance = objective.kpis.reduce((acc, kpi) => acc + getKpiPerformance(kpi), 0);
     return totalPerformance / objective.kpis.length;
 }
+const getPerformanceColor = (performance: number) => {
+    if (performance >= 90) return "text-success";
+    if (performance >= 70) return "text-warning";
+    return "text-destructive";
+}
 
-// --- MAIN COMPONENTS ---
+// --- COMPONENTES DE SERVIDOR ---
 
 const StatCard = ({ title, value, change, changeValue, changeColor, changeIcon }: { title: string, value: string, change?: string, changeValue?: string, changeColor?: string, changeIcon?: React.ReactNode }) => (
     <Card className="shadow-sm">
@@ -108,35 +109,27 @@ const PerspectiveProgressBlock = ({ perspectives }: { perspectives: Perspective[
     );
 };
 
-const ObjectiveProgressBlock = ({ objectives }: { objectives: Objective[] }) => {
-    const getPerformanceColor = (performance: number) => {
-        if (performance >= 90) return "text-success";
-        if (performance >= 70) return "text-warning";
-        return "text-destructive";
-    }
-
-    return (
-         <DashboardBlock title="Progresso dos Objetivos" icon={<BarChart2 className="text-primary" />} className="lg:col-span-2">
-            <div className="space-y-5">
-                {objectives.length > 0 ? objectives.map(obj => {
-                    const performance = getObjectivePerformance(obj);
-                    return (
-                        <div key={obj.id}>
-                            <div className="flex justify-between items-center mb-1">
-                                <span className="text-sm font-medium">{obj.name}</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-sm font-semibold">{performance.toFixed(0)}%</span>
-                                    <Circle className={cn("h-3 w-3", getPerformanceColor(performance))} fill="currentColor" />
-                                </div>
+const ObjectiveProgressBlock = ({ objectives }: { objectives: Objective[] }) => (
+     <DashboardBlock title="Progresso dos Objetivos" icon={<BarChart2 className="text-primary" />} className="lg:col-span-2">
+        <div className="space-y-5">
+            {objectives.length > 0 ? objectives.map(obj => {
+                const performance = getObjectivePerformance(obj);
+                return (
+                    <div key={obj.id}>
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm font-medium">{obj.name}</span>
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-semibold">{performance.toFixed(0)}%</span>
+                                <Circle className={cn("h-3 w-3", getPerformanceColor(performance))} fill="currentColor" />
                             </div>
-                            <Progress value={performance} className="h-2" />
                         </div>
-                    )
-                }) : <p className="text-sm text-muted-foreground">Nenhum objetivo encontrado.</p>}
-            </div>
-        </DashboardBlock>
-    )
-}
+                        <Progress value={performance} className="h-2" />
+                    </div>
+                )
+            }) : <p className="text-sm text-muted-foreground">Nenhum objetivo encontrado.</p>}
+        </div>
+    </DashboardBlock>
+)
 
 const PendingActionsBlock = ({ actionPlans }: { actionPlans: ActionPlan[] }) => {
     const pendingActions = actionPlans
@@ -178,38 +171,14 @@ const PendingActionsBlock = ({ actionPlans }: { actionPlans: ActionPlan[] }) => 
     )
 }
 
-export default function DashboardPage() {
-    const [perspectives, setPerspectives] = useState<Perspective[]>([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            try {
-                const data = await getPerspectives();
-                setPerspectives(data);
-            } catch (error) {
-                console.error("Failed to fetch perspectives:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData();
-    }, []);
-
-    if (loading) {
-        return (
-            <div className="flex justify-center items-center h-full">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-        )
-    }
-
+// --- PÁGINA PRINCIPAL (agora é um Server Component) ---
+export default async function DashboardPage() {
+    const perspectives = await getPerspectives();
+    
     const allObjectives = perspectives.flatMap(p => p.objectives);
     const allKpis = allObjectives.flatMap(o => o.kpis);
     const allActionPlans = allObjectives.flatMap(o => o.actionPlans);
     
-    // Top-level stats
     const overallPerformance = allObjectives.length > 0 
         ? allObjectives.reduce((acc, obj) => acc + getObjectivePerformance(obj), 0) / allObjectives.length
         : 0;
