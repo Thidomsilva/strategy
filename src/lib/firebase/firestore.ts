@@ -1,6 +1,6 @@
 
 
-import { collection, getDocs, doc, getDoc, writeBatch, addDoc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, writeBatch, addDoc, updateDoc, deleteDoc, setDoc, terminate } from 'firebase/firestore';
 import { db } from './firebase';
 import type { OrganizationData, Perspective, Objective, KPI, ActionPlan, SWOT, TeamMember, MonthlyGoalData } from '../types';
 
@@ -139,11 +139,20 @@ const initialData = {
 // Function to seed the database with initial data
 export async function seedDatabase() {
   const seedingControlDocRef = doc(db, 'internal', 'seedingControl');
-  const seedingControlDoc = await getDoc(seedingControlDocRef);
+  
+  try {
+    const seedingControlDoc = await getDoc(seedingControlDocRef);
 
-  if (seedingControlDoc.exists()) {
-    console.log("Database already seeded. Skipping.");
-    throw new Error("O banco de dados já foi populado com os dados iniciais.");
+    if (seedingControlDoc.exists()) {
+      console.log("Database already seeded. Skipping.");
+      throw new Error("O banco de dados já foi populado com os dados iniciais.");
+    }
+  } catch (error: any) {
+     if (error.code === 'unavailable' || error.code === 'permission-denied' || error.message.includes('offline')) {
+       throw new Error("A API do Cloud Firestore não foi habilitada neste projeto ou está desativada. Por favor, visite o console do Google Cloud para habilitar a API do Firestore para o projeto 'strategy-bsc' e tente novamente. Se você acabou de habilitar, aguarde alguns minutos para que a alteração seja propagada. O link direto para habilitar é: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=strategy-bsc");
+    }
+    // Rethrow other errors
+    throw error;
   }
   
   console.log("Seeding database...");
