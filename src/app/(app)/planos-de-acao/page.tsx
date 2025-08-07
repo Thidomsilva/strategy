@@ -23,11 +23,6 @@ const StatCard = ({ title, value, icon }: { title: string; value: number; icon: 
 
 export default async function ActionPlansPage() {
   const actionPlans = await getAllActionPlans();
-  
-  const handleAddPlan = (newPlan: ActionPlan) => {
-    // This needs to be a server action to revalidate data
-    // For now, it won't update the UI immediately
-  }
 
   const totalActions = actionPlans.length;
   const inProgressActions = actionPlans.filter(p => p.status === 'Em Progresso').length;
@@ -46,7 +41,7 @@ export default async function ActionPlansPage() {
             <Upload className="mr-2 h-4 w-4" />
             Importar Excel
           </Button>
-          <AddActionPlanForm onAddPlan={handleAddPlan} />
+          <AddActionPlanForm onAddPlan={() => {}} />
         </div>
       </div>
 
@@ -68,7 +63,7 @@ export default async function ActionPlansPage() {
           <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-24 text-center">
             <p className="text-muted-foreground">Nenhum plano de ação criado ainda.</p>
              <div className="mt-4">
-                <AddActionPlanForm onAddPlan={handleAddPlan} />
+                <AddActionPlanForm onAddPlan={() => {}} />
              </div>
           </div>
         )}
