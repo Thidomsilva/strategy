@@ -10,7 +10,7 @@ import { Plus, BarChart, Target, AlertTriangle, ArrowDown, Loader2 } from "lucid
 import { getPerspectives } from '@/lib/firebase/firestore';
 import type { KPI, Objective, Perspective, PerspectiveName } from '@/lib/types';
 import KpiCard from '@/components/kpi-card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -75,12 +75,15 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Novo Indicador (Em Breve)</DialogTitle>
+                    <DialogTitle>Novo Indicador</DialogTitle>
+                    <DialogDescription>
+                        Crie um novo Key Performance Indicator (KPI) para monitorar um objetivo.
+                    </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                      <div className="space-y-2">
                         <Label htmlFor="objective">Objetivo Estratégico *</Label>
-                        <Select value={objectiveId} onValueChange={setObjectiveId} disabled>
+                        <Select value={objectiveId} onValueChange={setObjectiveId}>
                             <SelectTrigger id="objective">
                                 <SelectValue placeholder="Selecione um objetivo" />
                             </SelectTrigger>
@@ -98,12 +101,12 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="name">Nome do Indicador *</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Receita Mensal Recorrente" disabled/>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Receita Mensal Recorrente" />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                              <Label htmlFor="unit">Unidade *</Label>
-                             <Select value={unit} onValueChange={(value: KPI['unit']) => setUnit(value)} disabled>
+                             <Select value={unit} onValueChange={(value: KPI['unit']) => setUnit(value)}>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Selecione a unidade" />
                                 </SelectTrigger>
@@ -117,7 +120,7 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
                         </div>
                         <div className="space-y-2">
                              <Label htmlFor="frequency">Frequência</Label>
-                             <Select value={frequency} onValueChange={setFrequency} disabled>
+                             <Select value={frequency} onValueChange={setFrequency}>
                                 <SelectTrigger id="frequency">
                                     <SelectValue placeholder="Selecione a frequência" />
                                 </SelectTrigger>
@@ -134,19 +137,22 @@ function AddKpiForm({ objectives, onAddKpi }: { objectives: (Objective & { persp
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="target">Meta *</Label>
-                            <Input id="target" type="number" placeholder="Valor da meta" value={target} onChange={(e) => setTarget(Number(e.target.value))} disabled/>
+                            <Input id="target" type="number" placeholder="Valor da meta" value={target} onChange={(e) => setTarget(Number(e.target.value))} />
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="current">Valor Atual</Label>
-                            <Input id="current" type="number" placeholder="Valor atual (opcional)" value={current} onChange={(e) => setCurrent(Number(e.target.value))} disabled/>
+                            <Input id="current" type="number" placeholder="Valor atual (opcional)" value={current} onChange={(e) => setCurrent(Number(e.target.value))} />
                         </div>
                     </div>
+                     <p className="text-sm text-muted-foreground pt-2">
+                        * A funcionalidade de salvar ainda não está implementada.
+                     </p>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button variant="outline">Cancelar</Button>
                     </DialogClose>
-                    <Button onClick={handleSubmit} disabled>Criar Indicador</Button>
+                    <Button onClick={handleSubmit} disabled>Criar Indicador (Em Breve)</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
