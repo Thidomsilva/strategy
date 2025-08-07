@@ -1,8 +1,5 @@
 
 
-'use client';
-
-import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getTeamMembers } from '@/lib/firebase/firestore';
@@ -10,20 +7,8 @@ import type { TeamMember } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 
 
-export default function TeamPage() {
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getTeamMembers().then(data => {
-      setTeamMembers(data);
-      setLoading(false);
-    });
-  }, []);
-
-  if (loading) {
-     return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-  }
+export default async function TeamPage() {
+  const teamMembers = await getTeamMembers();
 
   return (
     <div className="space-y-6">
