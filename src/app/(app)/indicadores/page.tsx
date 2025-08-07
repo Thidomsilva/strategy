@@ -82,7 +82,7 @@ export default async function IndicadoresPage() {
                     <h1 className="text-3xl font-bold tracking-tight">Indicadores</h1>
                     <p className="text-muted-foreground">Monitore e gerencie seus KPIs estratégicos</p>
                     </div>
-                    <AddKpiForm objectives={allObjectives} onAddKpi={() => {}} />
+                    <AddKpiForm objectives={allObjectives} />
                 </div>
 
                 <Tabs defaultValue="overview">
@@ -106,7 +106,7 @@ export default async function IndicadoresPage() {
                                 <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-24 text-center">
                                     <p className="text-muted-foreground">Nenhum indicador para exibir na visão geral.</p>
                                     <div className="mt-4">
-                                        <AddKpiForm objectives={allObjectives} onAddKpi={() => {}} />
+                                        <AddKpiForm objectives={allObjectives} />
                                     </div>
                                 </div>
                             )}
