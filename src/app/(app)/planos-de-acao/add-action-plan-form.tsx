@@ -16,7 +16,7 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 
-export default function AddActionPlanForm({ onAddPlan }: { onAddPlan: (plan: ActionPlan) => void }) {
+export default function AddActionPlanForm() {
     const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
     const [responsible, setResponsible] = useState("");
