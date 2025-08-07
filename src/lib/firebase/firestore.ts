@@ -1,4 +1,5 @@
 
+
 import { collection, getDocs, doc, getDoc, writeBatch, addDoc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import type { OrganizationData, Perspective, Objective, KPI, ActionPlan, SWOT, TeamMember, MonthlyGoalData } from '../types';
@@ -101,6 +102,36 @@ const initialData = {
     threats: [
       { id: 't1', title: 'Novos Concorrentes Internacionais', description: 'Empresas asiáticas estão entrando no mercado com preços agressivos.' },
     ],
+  },
+  monthlyGoals: {
+    'kpi-fin-1': [
+        { month: 'Jan', planned: 120000, achieved: 125000 },
+        { month: 'Fev', planned: 125000, achieved: 130000 },
+        { month: 'Mar', planned: 130000, achieved: 128000 },
+        { month: 'Abr', planned: 135000, achieved: 140000 },
+        { month: 'Mai', planned: 140000, achieved: 138000 },
+        { month: 'Jun', planned: 145000, achieved: 142000 },
+        { month: 'Jul', planned: 150000, achieved: 155000 },
+        { month: 'Ago', planned: 155000, achieved: null },
+        { month: 'Set', planned: 160000, achieved: null },
+        { month: 'Out', planned: 165000, achieved: null },
+        { month: 'Nov', planned: 170000, achieved: null },
+        { month: 'Dez', planned: 175000, achieved: null },
+    ],
+    'kpi-cust-1': [
+        { month: 'Jan', planned: 15, achieved: 18 },
+        { month: 'Fev', planned: 18, achieved: 16 },
+        { month: 'Mar', planned: 20, achieved: 22 },
+        { month: 'Abr', planned: 22, achieved: 24 },
+        { month: 'Mai', planned: 20, achieved: 19 },
+        { month: 'Jun', planned: 25, achieved: 23 },
+        { month: 'Jul', planned: 25, achieved: 28 },
+        { month: 'Ago', planned: 25, achieved: null },
+        { month: 'Set', planned: 25, achieved: null },
+        { month: 'Out', planned: 25, achieved: null },
+        { month: 'Nov', planned: 25, achieved: null },
+        { month: 'Dez', planned: 25, achieved: null },
+    ]
   }
 };
 
@@ -139,6 +170,15 @@ export async function seedDatabase() {
         batch.set(swotDocRef, { ...item, category });
       })
   })
+  
+    // Seed Monthly Goals
+  Object.entries(initialData.monthlyGoals).forEach(([kpiId, goals]) => {
+    const kpiGoalsColRef = collection(db, 'kpis', kpiId, 'monthlyGoals');
+    goals.forEach(goalData => {
+        const goalDocRef = doc(kpiGoalsColRef, goalData.month);
+        batch.set(goalDocRef, goalData);
+    });
+  });
 
   // Seed Perspectives and subcollections
   for (const p of initialData.perspectives) {
@@ -258,37 +298,26 @@ export async function deleteSwotItem(itemId: string): Promise<void> {
 }
 
 
-export function getMonthlyGoals(): Record<string, MonthlyGoalData[]> {
-    // This is mock data. In a real application, you would fetch this from Firestore.
-    // For example, from a "monthlyGoals" collection related to each KPI.
-    return {
-    'kpi-fin-1': [
-        { month: 'Jan', planned: 120000, achieved: 125000 },
-        { month: 'Fev', planned: 125000, achieved: 130000 },
-        { month: 'Mar', planned: 130000, achieved: 128000 },
-        { month: 'Abr', planned: 135000, achieved: 140000 },
-        { month: 'Mai', planned: 140000, achieved: 138000 },
-        { month: 'Jun', planned: 145000, achieved: 142000 },
-        { month: 'Jul', planned: 150000, achieved: 155000 },
-        { month: 'Ago', planned: 155000, achieved: null },
-        { month: 'Set', planned: 160000, achieved: null },
-        { month: 'Out', planned: 165000, achieved: null },
-        { month: 'Nov', planned: 170000, achieved: null },
-        { month: 'Dez', planned: 175000, achieved: null },
-    ],
-    'kpi-cust-1': [
-        { month: 'Jan', planned: 15, achieved: 18 },
-        { month: 'Fev', planned: 18, achieved: 16 },
-        { month: 'Mar', planned: 20, achieved: 22 },
-        { month: 'Abr', planned: 22, achieved: 24 },
-        { month: 'Mai', planned: 20, achieved: 19 },
-        { month: 'Jun', planned: 25, achieved: 23 },
-        { month: 'Jul', planned: 25, achieved: 28 },
-        { month: 'Ago', planned: 25, achieved: null },
-        { month: 'Set', planned: 25, achieved: null },
-        { month: 'Out', planned: 25, achieved: null },
-        { month: 'Nov', planned: 25, achieved: null },
-        { month: 'Dez', planned: 25, achieved: null },
-    ]
-};
+export async function getMonthlyGoals(): Promise<Record<string, MonthlyGoalData[]>> {
+    // In a real application, you would fetch this from Firestore.
+    // For now, this mimics fetching all goals for all KPIs.
+    const allKpis = (await getPerspectives()).flatMap(p => p.objectives.flatMap(o => o.kpis));
+    const allGoals: Record<string, MonthlyGoalData[]> = {};
+
+    for (const kpi of allKpis) {
+        const goalsColRef = collection(db, 'kpis', kpi.id, 'monthlyGoals');
+        try {
+            const goalsSnapshot = await getDocs(goalsColRef);
+            if (!goalsSnapshot.empty) {
+                allGoals[kpi.id] = goalsSnapshot.docs.map(d => d.data() as MonthlyGoalData);
+            } else {
+                 allGoals[kpi.id] = [];
+            }
+        } catch (error) {
+            console.warn(`Could not fetch monthly goals for KPI ${kpi.id}:`, error);
+            allGoals[kpi.id] = [];
+        }
+    }
+    
+    return allGoals;
 }
