@@ -7,10 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Mail, Lock, Eye, EyeOff, Loader2, Terminal } from 'lucide-react';
 import { StrategyLogo } from '@/components/logo';
-import { seedDatabase } from '@/lib/firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import SeedingButton from '@/components/seeding-button';
 
 export default function LoginPage() {
@@ -71,7 +69,9 @@ export default function LoginPage() {
             
              <div className="text-center text-xs text-muted-foreground pt-4 space-y-2">
                 <p>É a sua primeira vez? Popule o banco de dados antes de entrar.</p>
-                <SeedingButton />
+                <div className="flex justify-center">
+                    <SeedingButton />
+                </div>
             </div>
           </CardContent>
         </Card>

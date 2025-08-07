@@ -4,7 +4,6 @@ import StrategyView from "./strategy-view";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertTriangle, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import SeedingButton from "@/components/seeding-button";
 
 

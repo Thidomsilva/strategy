@@ -7,8 +7,6 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import type { Objective, Perspective, ActionPlan, KPI } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { seedDatabase } from "@/lib/firebase/firestore";
 import SeedingButton from "@/components/seeding-button";
 
 // --- HELPERS (permanecem no servidor) ---

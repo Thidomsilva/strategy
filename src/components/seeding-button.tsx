@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -46,14 +45,14 @@ export default function SeedingButton() {
 
   return (
     <>
-        <Button variant="link" onClick={handleSeed} className="text-xs h-auto p-0" disabled={isSeeding}>
+        <Button onClick={handleSeed} disabled={isSeeding}>
             {isSeeding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             {isSeeding ? 'Populando...' : 'Popular Banco de Dados'}
         </Button>
         {seedingError && (
             <Alert variant="destructive" className="text-left mt-4">
                 <Terminal className="h-4 w-4" />
-                <AlertTitle>Ação Necessária</AlertTitle>
+                <AlertTitle>Erro ao Popular</AlertTitle>
                 <AlertDescription>
                     {seedingError}
                 </AlertDescription>
