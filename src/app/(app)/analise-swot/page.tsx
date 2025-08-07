@@ -8,7 +8,7 @@ import { getSwotData, addSwotItem, updateSwotItem, deleteSwotItem } from "@/lib/
 import type { SwotItem, SWOT } from '@/lib/types';
 import { Edit, Trash2, Loader2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from '@/components/ui/dialog';
 import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
 
