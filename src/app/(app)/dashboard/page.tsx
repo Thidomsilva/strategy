@@ -1,11 +1,12 @@
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckSquare, Target, BarChart2, ListTodo, ArrowDown, ArrowUp } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { CheckSquare, Target, BarChart2, ListTodo, ArrowDown, ArrowUp, AlertTriangle, ExternalLink, Circle } from 'lucide-react';
 import { getPerspectives } from "@/lib/firebase/firestore";
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import type { Objective, Perspective, ActionPlan, KPI } from "@/lib/types";
+import { Button } from "@/components/ui/button";
 
 // --- HELPERS (permanecem no servidor) ---
 const getKpiPerformance = (kpi: KPI) => kpi.target > 0 ? (kpi.current / kpi.target) * 100 : 0;
@@ -171,65 +172,117 @@ const PendingActionsBlock = ({ actionPlans }: { actionPlans: ActionPlan[] }) => 
     )
 }
 
+const FirestoreNotEnabledError = () => (
+    <Card className="border-destructive">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-destructive">
+                <AlertTriangle />
+                Ação Necessária: Banco de Dados Firestore Não Encontrado
+            </CardTitle>
+            <CardDescription className="text-destructive">
+                Ocorreu um erro ao tentar conectar ao seu banco de dados. A causa mais provável é que o Cloud Firestore ainda não foi criado ou ativado no seu projeto Firebase.
+            </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <p className="text-sm">Para resolver este problema, siga os passos abaixo:</p>
+            <ol className="list-decimal list-inside space-y-2 text-sm bg-muted p-4 rounded-md">
+                <li>Acesse o <strong className="font-semibold">Console do Firebase</strong> do seu projeto.</li>
+                <li>No menu lateral, clique em <strong className="font-semibold">Build {'>'} Firestore Database</strong>.</li>
+                <li>Clique no botão <strong className="font-semibold">"Criar banco de dados"</strong>.</li>
+                <li>Escolha o modo de <strong className="font-semibold">Produção</strong> e clique em "Avançar".</li>
+                <li>Selecione uma localização para o seu banco de dados (por exemplo, <code className="bg-muted-foreground/20 px-1 py-0.5 rounded">southamerica-east1 (São Paulo)</code>) e clique em <strong className="font-semibold">"Ativar"</strong>.</li>
+                 <li>Após a criação, atualize esta página.</li>
+            </ol>
+            <Button asChild>
+                <a href="https://console.firebase.google.com/project/strategy-bsc/firestore" target="_blank" rel="noopener noreferrer">
+                    Ir para o Console do Firebase
+                    <ExternalLink className="ml-2 h-4 w-4" />
+                </a>
+            </Button>
+        </CardContent>
+    </Card>
+);
+
 // --- PÁGINA PRINCIPAL (agora é um Server Component) ---
 export default async function DashboardPage() {
-    const perspectives = await getPerspectives();
-    
-    const allObjectives = perspectives.flatMap(p => p.objectives);
-    const allKpis = allObjectives.flatMap(o => o.kpis);
-    const allActionPlans = allObjectives.flatMap(o => o.actionPlans);
-    
-    const overallPerformance = allObjectives.length > 0 
-        ? allObjectives.reduce((acc, obj) => acc + getObjectivePerformance(obj), 0) / allObjectives.length
-        : 0;
-    
-    const onTargetKpis = allKpis.filter(kpi => getKpiPerformance(kpi) >= 90).length;
-    const pendingActions = allActionPlans.filter(p => p.status !== 'Concluído').length;
-    const urgentActions = allActionPlans.filter(p => p.priority === 'Alta' && p.status !== 'Concluído').length;
+    try {
+        const perspectives = await getPerspectives();
+        
+        const allObjectives = perspectives.flatMap(p => p.objectives);
+        const allKpis = allObjectives.flatMap(o => o.kpis);
+        const allActionPlans = allObjectives.flatMap(o => o.actionPlans);
+        
+        const overallPerformance = allObjectives.length > 0 
+            ? allObjectives.reduce((acc, obj) => acc + getObjectivePerformance(obj), 0) / allObjectives.length
+            : 0;
+        
+        const onTargetKpis = allKpis.filter(kpi => getKpiPerformance(kpi) >= 90).length;
+        const pendingActions = allActionPlans.filter(p => p.status !== 'Concluído').length;
+        const urgentActions = allActionPlans.filter(p => p.priority === 'Alta' && p.status !== 'Concluído').length;
 
-  return (
-    <div className="flex flex-col gap-6">
-        <div>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Dashboard</h1>
-            <p className="text-muted-foreground">Visão geral dos seus indicadores estratégicos</p>
-        </div>
+      return (
+        <div className="flex flex-col gap-6">
+            <div>
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Dashboard</h1>
+                <p className="text-muted-foreground">Visão geral dos seus indicadores estratégicos</p>
+            </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <StatCard 
-                title="Evolução Geral"
-                value={`${overallPerformance.toFixed(0)}%`}
-                change="-2%"
-                changeColor="text-destructive"
-                changeIcon={<ArrowDown />}
-            />
-             <StatCard 
-                title="Indicadores no Alvo"
-                value={`${onTargetKpis}/${allKpis.length}`}
-                change={allKpis.length > 0 ? `${(onTargetKpis / allKpis.length * 100).toFixed(0)}%` : '0%'}
-                changeColor="text-success"
-                changeIcon={<ArrowUp />}
-            />
-             <StatCard 
-                title="Pendências Totais"
-                value={String(pendingActions)}
-                change="Estável"
-            />
-             <StatCard 
-                title="Ações Urgentes"
-                value={String(urgentActions)}
-                change="Estável"
-            />
-        </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <StatCard 
+                    title="Evolução Geral"
+                    value={`${overallPerformance.toFixed(0)}%`}
+                    change="-2%"
+                    changeColor="text-destructive"
+                    changeIcon={<ArrowDown />}
+                />
+                 <StatCard 
+                    title="Indicadores no Alvo"
+                    value={`${onTargetKpis}/${allKpis.length}`}
+                    change={allKpis.length > 0 ? `${(onTargetKpis / allKpis.length * 100).toFixed(0)}%` : '0%'}
+                    changeColor="text-success"
+                    changeIcon={<ArrowUp />}
+                />
+                 <StatCard 
+                    title="Pendências Totais"
+                    value={String(pendingActions)}
+                    change="Estável"
+                />
+                 <StatCard 
+                    title="Ações Urgentes"
+                    value={String(urgentActions)}
+                    change="Estável"
+                />
+            </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-           <ActionStatusBlock plans={allActionPlans} />
-           <PerspectiveProgressBlock perspectives={perspectives} />
-        </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+               <ActionStatusBlock plans={allActionPlans} />
+               <PerspectiveProgressBlock perspectives={perspectives} />
+            </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <ObjectiveProgressBlock objectives={allObjectives} />
-            <PendingActionsBlock actionPlans={allActionPlans} />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <ObjectiveProgressBlock objectives={allObjectives} />
+                <PendingActionsBlock actionPlans={allActionPlans} />
+            </div>
         </div>
-    </div>
-  );
+      );
+    } catch (error: any) {
+        if (error.code === 'not-found' || (error.message && error.message.includes('NOT_FOUND'))) {
+            return <FirestoreNotEnabledError />;
+        }
+        
+        // Fallback for other errors
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-destructive">Erro Inesperado</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p>Ocorreu um erro ao carregar os dados do dashboard.</p>
+                    <pre className="mt-4 p-4 bg-muted rounded-md text-xs overflow-auto">
+                        {error.message}
+                    </pre>
+                </CardContent>
+            </Card>
+        )
+    }
 }
